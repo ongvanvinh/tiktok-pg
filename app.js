@@ -51,10 +51,10 @@ function build(channels, videos, meta) {
     const found = c.found === true, n = own.length, views = sum('views'), inter = sum('inter');
     const g = {cao: 0, giua: 0, thap: 0}; for (const v of own) g[v.group] += 1;
     const idle = c.last_post ? Math.round((today - Date.parse(c.last_post)) / 864e5) : null;
-    const state = c.no_channel ? 'Chưa có kênh' : !found ? 'Không tìm thấy' : n ? 'Có đăng' : 'Không đăng';
+    const state = c.no_channel ? 'Chưa có kênh' : !found ? 'Chưa đọc được' : n ? 'Có đăng' : 'Không đăng';
     let status, tone = '';
     if (state === 'Chưa có kênh') { status = 'Chưa khai báo kênh TikTok'; tone = 'bad'; }
-    else if (state === 'Không tìm thấy') { status = 'TikTok không tìm thấy kênh, kiểm tra lại tên kênh'; tone = 'bad'; }
+    else if (state === 'Chưa đọc được') { status = 'Robot chưa đọc được kênh: chưa có video hoặc TikTok tạm chặn'; tone = 'bad'; }
     else if (!n) { status = 'Chưa đăng video tháng này'; tone = 'bad'; }
     else if (idle !== null && idle >= 5) { status = 'Đã ' + idle + ' ngày chưa đăng'; tone = 'bad'; }
     else if (g.cao) { status = 'Có video trên 1.000 view, giữ cách làm'; tone = 'good'; }
@@ -72,11 +72,11 @@ const inMonth = (arr) => arr.filter((r) => r.month === S.month);
 const inSale = (arr) => S.sale ? arr.filter((r) => r.sale === S.sale) : arr;
 
 function summary(rows) {          // rows = byCh của tháng (đã lọc team hoặc chưa)
-  const live = rows.filter((r) => r.state !== 'Không tìm thấy' && r.state !== 'Chưa có kênh');
+  const live = rows.filter((r) => r.state !== 'Chưa đọc được' && r.state !== 'Chưa có kênh');
   const sum = (k) => live.reduce((n, r) => n + (r[k] || 0), 0);
   const views = sum('views'), videos = sum('videos'), inter = sum('inter');
   return {readable: live.length, active: live.filter((r) => r.videos > 0).length, silent: live.filter((r) => !r.videos).length,
-    missing: rows.filter((r) => r.state === 'Không tìm thấy').length, nochan: rows.filter((r) => r.state === 'Chưa có kênh').length,
+    missing: rows.filter((r) => r.state === 'Chưa đọc được').length, nochan: rows.filter((r) => r.state === 'Chưa có kênh').length,
     videos, views, er: views ? inter / views : null, avg: videos ? views / videos : null, total: rows.filter((r) => r.state !== 'Chưa có kênh').length};
 }
 
@@ -232,7 +232,7 @@ let render = function () {
       ul.append(li);
     }
   };
-  chips('list-silent', 'Không đăng'); chips('list-missing', 'Không tìm thấy'); chips('list-nochannel', 'Chưa có kênh');
+  chips('list-silent', 'Không đăng'); chips('list-missing', 'Chưa đọc được'); chips('list-nochannel', 'Chưa có kênh');
 
   renderChannels(mine);
 
@@ -253,7 +253,7 @@ function renderChannels(mine) {
     if (y === null || y === undefined || y === '') return -1;
     return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'vi')) * S.dir;
   });
-  const pill = {'Có đăng': 'ok', 'Không đăng': 'warn', 'Không tìm thấy': 'bad', 'Chưa có kênh': 'bad'};
+  const pill = {'Có đăng': 'ok', 'Không đăng': 'warn', 'Chưa đọc được': 'bad', 'Chưa có kênh': 'bad'};
   const tb = $('channels-table'); tb.replaceChildren();
   for (const r of rows) {
     tb.append(row([[r.name, '', 'PG'], [r.handle ? link('https://www.tiktok.com/' + r.handle, r.handle) : '', '', 'Kênh'], [r.sale, '', 'Team Sale'],
