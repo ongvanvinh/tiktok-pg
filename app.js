@@ -418,7 +418,7 @@ function renderOCS() {
   set('ocs-thang', T.thang.slice(5) + '/' + T.thang.slice(0, 4)); set('ocs-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
   set('ocs-dat', fNum(dat.length)); set('ocs-tong', fNum(mine.length));
   set('ocs-m3', fNum(cnt(mine, 'Mốc 3'))); set('ocs-m2', fNum(cnt(mine, 'Mốc 2'))); set('ocs-m1', fNum(cnt(mine, 'Mốc 1')));
-  set('ocs-tien', fNum(dat.reduce((a, r) => a + r.tien, 0)) + 'đ'); set('ocs-con', fNum(T.con_ngay)); set('ocs-tt', T.con_ngay ? 'tạm tính' : 'kết quả');
+  set('ocs-tien', fNum(dat.reduce((a, r) => a + r.tien, 0)) + 'đ'); set('ocs-con', fNum(T.con_ngay)); set('ocs-tt', T.con_ngay ? 'tạm tính' : 'kết quả'); $('ocs-conwrap').hidden = !T.con_ngay;
   set('ocs-luc', OCS.doc_luc.slice(11, 16) + ' ' + fDate(OCS.doc_luc.slice(0, 10))); set('ocs-flngay', OCS.follower_ngay ? fDate(OCS.follower_ngay) : 'chưa có');
   for (const m of OCS.moc) {
     const d = el('div'); d.append(el('b', '', m.ten + ' · ' + fNum(m.tien) + 'đ'), document.createTextNode('Từ ' + fNum(m.follower) + ' follower, từ ' + OCS.video + ' video (80% đúng định hướng), tương tác từ ' + m.er + '%'));
