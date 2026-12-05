@@ -409,7 +409,7 @@ const ocsBar = (lab, val, max, txt) => {
 };
 function renderOCS() {
   const list = $('ocs-list'); if (!list) return;
-  list.replaceChildren(); $('ocs-sales').replaceChildren(); $('ocs-moc').replaceChildren(); $('ocs-cnt').replaceChildren(); $('ocs-filter').replaceChildren();
+  list.replaceChildren(); $('ocs-sales').replaceChildren(); $('ocs-moc').replaceChildren(); $('ocs-tg').replaceChildren(); $('ocs-cnt').replaceChildren(); $('ocs-filter').replaceChildren();
   const T = OCS && S.month ? OCS.thang[mkey(S.month).slice(0, 4) + '-' + mkey(S.month).slice(4)] : null;
   if (!T) { list.append(el('p', 'tk-note', OCS ? 'Chưa có số OCS cho tháng này.' : 'Chưa tải được dữ liệu OCS, thử bấm tải lại.')); return; }
   const all = T.pg, mine = S.sale ? all.filter((r) => r.sale === S.sale) : all;
@@ -420,6 +420,15 @@ function renderOCS() {
   set('ocs-m3', fNum(cnt(mine, 'Mốc 3'))); set('ocs-m2', fNum(cnt(mine, 'Mốc 2'))); set('ocs-m1', fNum(cnt(mine, 'Mốc 1')));
   set('ocs-tien', fNum(dat.reduce((a, r) => a + r.tien, 0)) + 'đ'); set('ocs-con', fNum(T.con_ngay)); set('ocs-tt', T.con_ngay ? 'tạm tính' : 'kết quả'); $('ocs-conwrap').hidden = !T.con_ngay;
   set('ocs-luc', OCS.doc_luc.slice(11, 16) + ' ' + fDate(OCS.doc_luc.slice(0, 10))); set('ocs-flngay', OCS.follower_ngay ? fDate(OCS.follower_ngay) : 'chưa có');
+  /* target video về OPPO mỗi tháng */
+  const tg = T.target, td = T.tien_do, xong = !T.con_ngay;
+  set('ocs-tgso', String(tg));
+  const tgDat = mine.filter((r) => r.dung >= tg).length, tgKip = mine.filter((r) => r.dung < tg && r.dung >= td).length;
+  for (const [n, lab, cls] of [[tg, 'Target video về OPPO/PG/tháng', ''], [tgDat, 'PG đạt target ' + tg + ' video', 'ok'],
+    ...(xong ? [] : [[tgKip, 'PG đúng tiến độ (từ ' + td + ' video tới nay)', 'warn']]),
+    [mine.length - tgDat - (xong ? 0 : tgKip), xong ? 'PG không đạt target' : 'PG chậm tiến độ', 'bad']]) {
+    const d = el('div', cls); d.append(el('b', '', fNum(n)), document.createTextNode(lab)); $('ocs-tg').append(d);
+  }
   for (const m of OCS.moc) {
     const d = el('div'); d.append(el('b', '', m.ten + ' · ' + fNum(m.tien) + 'đ'), document.createTextNode('Từ ' + fNum(m.follower) + ' follower, từ ' + OCS.video + ' video (80% đúng định hướng), tương tác từ ' + m.er + '%'));
     $('ocs-moc').append(d);
@@ -460,9 +469,13 @@ function renderOCS() {
     mid.append(ocsBar('Follower', r.followers || 0, 2000, r.followers === null ? 'chưa có' : fNum(r.followers)),
       ocsBar('Video', r.them ? Math.max(0, 8 - r.them) : 8, 8, r.dung + '/' + r.videos + ' về OPPO'),
       ocsBar('Tương tác', r.er || 0, 10, r.er === null ? '—' : String(r.er).replace('.', ',') + '%'));
+    const tb = ocsBar('Target ' + tg, r.dung, tg, r.dung + '/' + tg + ' video'); tb.classList.add('tg'); mid.append(tb);
     const go = el('div', 'tk-ndgo');
     if (r.moc) { go.append(el('span', 'tk-pill ok', 'Đạt ' + r.moc + ' · ' + fNum(r.tien) + 'đ')); if (r.len_moc) go.append(el('span', '', r.len_moc)); }
     else { go.append(el('span', 'tk-pill ' + (ocsGan(r) ? 'warn' : 'bad'), ocsGan(r) ? 'Gần đạt' : 'Chưa đạt')); go.append(el('span', '', 'Thiếu: ' + r.thieu.join('; '))); }
+    if (r.dung < tg) go.append(el('span', r.dung < td || xong ? 'tk-warn' : '', xong ? 'Target: thiếu ' + (tg - r.dung) + ' video về OPPO'
+      : r.dung < td ? 'Target: chậm ' + (td - r.dung) + ' video so với tiến độ, còn ' + (tg - r.dung) + ' video trong ' + T.con_ngay + ' ngày' : 'Target: đúng tiến độ, còn ' + (tg - r.dung) + ' video'));
+    else go.append(el('span', '', 'Đạt target ' + tg + ' video về OPPO'));
     if (r.trong) go.append(el('span', '', r.trong + ' video không caption, Trainer xem tay'));
     if (r.doithu) go.append(el('span', 'tk-warn', r.doithu + ' video nói về hãng khác'));
     line.append(pn, mid, go); list.append(line);
