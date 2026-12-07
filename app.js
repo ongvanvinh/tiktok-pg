@@ -409,7 +409,7 @@ const ocsBar = (lab, val, max, txt) => {
 };
 function renderOCS() {
   const list = $('ocs-list'); if (!list) return;
-  list.replaceChildren(); $('ocs-sales').replaceChildren(); $('ocs-moc').replaceChildren(); $('ocs-tg').replaceChildren(); $('ocs-cnt').replaceChildren(); $('ocs-filter').replaceChildren();
+  list.replaceChildren(); $('ocs-sales').replaceChildren(); $('ocs-moc').replaceChildren(); $('ocs-tg').replaceChildren(); $('ocs-hash')?.remove(); $('ocs-cnt').replaceChildren(); $('ocs-filter').replaceChildren();
   const T = OCS && S.month ? OCS.thang[mkey(S.month).slice(0, 4) + '-' + mkey(S.month).slice(4)] : null;
   if (!T) { list.append(el('p', 'tk-note', OCS ? 'Chưa có số OCS cho tháng này.' : 'Chưa tải được dữ liệu OCS, thử bấm tải lại.')); return; }
   const all = T.pg, mine = S.sale ? all.filter((r) => r.sale === S.sale) : all;
@@ -428,6 +428,17 @@ function renderOCS() {
     ...(xong ? [] : [[tgKip, 'PG đúng tiến độ (từ ' + td + ' video tới nay)', 'warn']]),
     [mine.length - tgDat - (xong ? 0 : tgKip), xong ? 'PG không đạt target' : 'PG chậm tiến độ', 'bad']]) {
     const d = el('div', cls); d.append(el('b', '', fNum(n)), document.createTextNode(lab)); $('ocs-tg').append(d);
+  }
+  /* hashtag bắt buộc */
+  if (OCS.hashtag) {
+    const coTag = mine.reduce((a, r) => a + (r.so_tag || 0), 0), thieuTag = mine.reduce((a, r) => a + (r.thieu_tag || 0), 0);
+    const pgTag = mine.filter((r) => r.so_tag).length;
+    const d = el('div', 'tk-ocshash');
+    d.append(el('b', '', 'Hashtag bắt buộc: ' + OCS.hashtag),
+      document.createTextNode(' Từ ' + fDate(OCS.hashtag_tu) + ', video về OPPO thiếu ' + OCS.hashtag + ' không được tính vào target và OCS. Tháng này: '),
+      el('b', '', fNum(coTag) + ' video'), document.createTextNode(' có hashtag (' + pgTag + ' PG), '),
+      el('b', thieuTag ? 'r' : '', fNum(thieuTag) + ' video OPPO thiếu hashtag'), document.createTextNode('.'));
+    $('ocs-tg').after(d); d.id = 'ocs-hash';
   }
   for (const m of OCS.moc) {
     const d = el('div'); d.append(el('b', '', m.ten + ' · ' + fNum(m.tien) + 'đ'), document.createTextNode('Từ ' + fNum(m.follower) + ' follower, từ ' + OCS.video + ' video (80% đúng định hướng), tương tác từ ' + m.er + '%'));
@@ -476,6 +487,8 @@ function renderOCS() {
     if (r.dung < tg) go.append(el('span', r.dung < td || xong ? 'tk-warn' : '', xong ? 'Target: thiếu ' + (tg - r.dung) + ' video về OPPO'
       : r.dung < td ? 'Target: chậm ' + (td - r.dung) + ' video so với tiến độ, còn ' + (tg - r.dung) + ' video trong ' + T.con_ngay + ' ngày' : 'Target: đúng tiến độ, còn ' + (tg - r.dung) + ' video'));
     else go.append(el('span', '', 'Đạt target ' + tg + ' video về OPPO'));
+    if (OCS.hashtag && r.handle) go.append(el('span', r.thieu_tag ? 'tk-warn' : '', OCS.hashtag + ': ' + (r.so_tag || 0) + '/' + r.videos + ' video có hashtag'
+      + (r.thieu_tag ? ', ' + r.thieu_tag + ' video OPPO bị loại vì thiếu' : '')));
     if (r.trong) go.append(el('span', '', r.trong + ' video không caption, Trainer xem tay'));
     if (r.doithu) go.append(el('span', 'tk-warn', r.doithu + ' video nói về hãng khác'));
     line.append(pn, mid, go); list.append(line);
