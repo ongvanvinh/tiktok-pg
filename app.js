@@ -335,7 +335,7 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 /* thẻ (tab): mỗi lần chỉ hiện một phần trang */
 let TAB = (location.hash || '').slice(1);
 function showTab(t, push) {
-  const ok = ['tong', 'top', 'oppo', 'nd', 'ocs', 'chat', 'ds'];
+  const ok = ['tong', 'top', 'oppo', 'nd', 'kb', 'ocs', 'chat', 'ds'];
   if (!ok.includes(t)) t = 'tong';
   TAB = t;
   for (const s of document.querySelectorAll('[data-tab]')) s.hidden = s.dataset.tab !== t || (s.id === 'ket-qua-team' && !S.sale);
@@ -563,8 +563,67 @@ for (const b of document.querySelectorAll('.tk-copy')) b.addEventListener('click
   try { await navigator.clipboard.writeText(t); } catch (e) { const ta = el('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
   $('h-copied').hidden = false; setTimeout(() => { $('h-copied').hidden = true; }, 2500);
 });
+/* Nội dung 20 video: kịch bản + PG đã làm video số mấy (theo mã #V01…#V20) */
+let KB_F = 0;
+function renderKB() {
+  const KB = window.KICH_BAN; if (!KB || !$('kb-list') || !D) return;
+  const tag = (D.meta && D.meta.hashtag) || '#oppodanang';
+  set('kb-month', S.month); set('kb-tag', tag); set('kb-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  const vids = inSale(inMonth(D.rated));
+  const pg = new Map(), ofHandle = {};
+  for (const c of D.channels) {
+    if (S.sale && c.sale !== S.sale) continue;
+    const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', done: new Map()};
+    if (c.handle) ofHandle[c.handle] = k; pg.set(k, o);
+  }
+  for (const v of vids) { const o = pg.get(ofHandle[v.handle]); if (o && v.kb && !o.done.has(v.kb)) o.done.set(v.kb, v.link); }
+  const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.name.localeCompare(b.name));
+  const lam = (n) => rows.filter((r) => r.done.has(n)).length;
+  // bảng PG × 20 video
+  const t = el('table'), hr = el('tr'); hr.append(el('th', '', 'PG'));
+  for (let n = 1; n <= 20; n++) { const th = el('th'); const b = el('button', '', String(n)); b.type = 'button'; b.title = KB.video[n - 1].ten; b.onclick = () => openKB(n); th.append(b); hr.append(th); }
+  hr.append(el('th', '', 'Xong')); const thead = el('thead'); thead.append(hr); t.append(thead);
+  const tb = el('tbody');
+  for (const r of rows) {
+    const tr = el('tr'), td0 = el('td'); td0.append(document.createTextNode(r.name), el('small', '', r.sale)); tr.append(td0);
+    for (let n = 1; n <= 20; n++) {
+      const td = el('td'), i = el('i', r.done.has(n) ? 'on' : '');
+      i.setAttribute('aria-label', 'Video ' + n + (r.done.has(n) ? ' đã làm' : ' chưa làm'));
+      if (r.done.has(n)) { const a = link(r.done.get(n), ''); a.append(i); td.append(a); } else td.append(i);
+      tr.append(td);
+    }
+    tr.append(el('td', 'n', r.done.size + '/20')); tb.append(tr);
+  }
+  t.append(tb); $('kb-grid').replaceChildren(t);
+  // lọc giai đoạn
+  const f = $('kb-filter'); f.replaceChildren();
+  for (const [i, lab] of [[0, 'Tất cả 20 video'], ...KB.giai_doan.map((g, j) => [j + 1, 'Video ' + g.tu + '–' + g.den])]) {
+    const b = el('button', i === KB_F ? 'on' : '', lab); b.type = 'button'; b.setAttribute('aria-pressed', String(i === KB_F));
+    b.onclick = () => { KB_F = i; renderKB(); }; f.append(b);
+  }
+  // thẻ kịch bản
+  const list = $('kb-list'); list.replaceChildren();
+  KB.giai_doan.forEach((g, j) => {
+    if (KB_F && KB_F !== j + 1) return;
+    const h = el('h3', 'tk-kbphase', g.ten + ' · Video ' + g.tu + '–' + g.den); h.append(el('small', '', g.y)); list.append(h);
+    for (const v of KB.video.filter((x) => x.so >= g.tu && x.so <= g.den)) {
+      const d = el('details', 'tk-kbcard'); d.id = 'kb-' + v.so;
+      const sm = el('summary'), tt = el('div', 'tk-kbt');
+      tt.append(el('b', '', v.ten), el('small', '', 'Tuần ' + v.tuan + ' · ' + v.loai + ' · ' + v.dai));
+      sm.append(el('span', 'tk-kbno', String(v.so)), tt, el('span', 'tk-kbdone', lam(v.so) + '/' + rows.length + ' PG đã làm'));
+      const dl = el('dl', 'tk-kbbody');
+      const add = (k, val) => { dl.append(el('dt', '', k)); const dd = el('dd'); if (val instanceof Node) dd.append(val); else dd.textContent = val; dl.append(dd); };
+      add('Mục tiêu', v.muc_tieu); add('Câu mở', v.mo);
+      const ul = el('ul'); for (const x of v.dan_y) ul.append(el('li', '', x)); add('Dàn ý', ul);
+      add('Cảnh quay', v.canh); add('Lời mời', v.moi); add('Chú ý', v.chu_y);
+      add('Mã khi đăng', el('code', '', tag + ' #V' + String(v.so).padStart(2, '0')));
+      d.append(sm, dl); list.append(d);
+    }
+  });
+}
+function openKB(n) { KB_F = 0; renderKB(); const d = $('kb-' + n); if (d) { d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
 const _render = render;
-render = function () { _render(); renderHash(); renderND(); renderOCS(); showTab(TAB, false); };
+render = function () { _render(); renderHash(); renderKB(); renderND(); renderOCS(); showTab(TAB, false); };
 loadND(); loadOCS();
 showTab(TAB, false);
 load(false);

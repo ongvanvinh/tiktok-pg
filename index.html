@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>TikTok PGs</title>
-<link rel="stylesheet" href="style.css?v=202612092">
+<link rel="stylesheet" href="style.css?v=202612101">
 </head>
 <body>
 <div class="tk">
@@ -28,6 +28,7 @@
     <button type="button" data-go="top">Top PG</button>
     <button type="button" data-go="oppo">Video OPPO</button>
     <button type="button" data-go="nd">Nội dung kênh</button>
+    <button type="button" data-go="kb">Nội dung 20 video</button>
     <button type="button" data-go="ocs">Chính sách OCS</button>
     <button type="button" data-go="chat">Chất lượng</button>
     <button type="button" data-go="ds">Danh sách</button>
@@ -124,6 +125,21 @@
     <p class="tk-note">Chỉ đọc chữ và hashtag của video, chưa xem hình và lời nói. Follower lấy từ cột Follower trong file nhân sự; để trống thì kênh lộn xộn sẽ được ghi là cần số follower.</p>
   </section>
 
+  <section class="tk-card tk-kb" id="noi-dung-20" data-tab="kb">
+    <h2>Nội dung 20 video tháng <span id="kb-month">—</span></h2>
+    <p class="tk-sum2">20 video định hình kênh trong khoảng 4 tuần: tuần 1–2 ít nhất 3 video/tuần, tuần 3–4 mỗi ngày 1 video. Mỗi video đăng kèm <b class="tk-hashtag" id="kb-tag">#oppodanang</b> và <b>mã video #V01…#V20</b> để trang biết PG đã làm video số mấy.</p>
+    <div class="tk-kbrule">
+      <div><b>Mã khi đăng</b>#oppodanang #V01 (video 1), #oppodanang #V02 (video 2)…</div>
+      <div><b>Quay</b>Dọc 9:16, quay dồn 2–3 clip lúc quầy vắng, đăng rải trong tuần.</div>
+      <div><b>Kiểm trước khi đăng</b>Đúng tên máy, giá và khuyến mãi đã hỏi Sale, không lộ mặt khách.</div>
+    </div>
+    <h3 class="tk-kbh">PG đã làm video số mấy <span class="tk-note" id="kb-scope">—</span></h3>
+    <p class="tk-note">Ô xanh = đã đăng video có mã đó trong tháng. Bấm số trên đầu cột để mở kịch bản.</p>
+    <div class="tk-kbgrid" id="kb-grid"></div>
+    <div class="tk-ocsfilter" id="kb-filter" role="group" aria-label="Chọn giai đoạn"></div>
+    <div class="tk-kblist" id="kb-list"></div>
+  </section>
+
   <section class="tk-card tk-ocs" id="chinh-sach-ocs" data-tab="ocs">
     <h2>Chính sách OCS tháng <span id="ocs-thang">—</span></h2>
     <p class="tk-sum2"><span id="ocs-scope">—</span>: <b class="g" id="ocs-dat">—</b>/<b id="ocs-tong">—</b> PG đạt (<span id="ocs-m3">—</span> Mốc 3, <span id="ocs-m2">—</span> Mốc 2, <span id="ocs-m1">—</span> Mốc 1), <span id="ocs-tt">tạm tính</span> <b class="g" id="ocs-tien">—</b>.<span id="ocs-conwrap"> Còn <b id="ocs-con">—</b> ngày nữa chốt tháng.</span></p>
@@ -189,6 +205,7 @@
     </ul>
   </details>
 </div>
-<script src="app.js?v=202612092"></script>
+<script src="kich_ban.js?v=202612101"></script>
+<script src="app.js?v=202612101"></script>
 </body>
 </html>
