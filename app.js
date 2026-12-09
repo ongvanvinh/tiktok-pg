@@ -563,7 +563,17 @@ for (const b of document.querySelectorAll('.tk-copy')) b.addEventListener('click
   try { await navigator.clipboard.writeText(t); } catch (e) { const ta = el('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
   $('h-copied').hidden = false; setTimeout(() => { $('h-copied').hidden = true; }, 2500);
 });
-/* Nội dung 20 video: kịch bản + PG đã làm video số mấy (theo mã #V01…#V20) */
+/* Xếp video có hashtag vào ô 1..20 của PG: video có mã #Vxx vào đúng ô đó, video chỉ có hashtag vào ô trống kế tiếp (theo ngày đăng) */
+function kbFill(pg, ofHandle, vids) {
+  const tagged = vids.filter((v) => v.tag_bb).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const rest = new Map();
+  for (const v of tagged) {
+    const o = pg.get(ofHandle[v.handle]); if (!o) continue;
+    if (v.kb && !o.done.has(v.kb)) o.done.set(v.kb, v.link); else { if (!rest.has(o)) rest.set(o, []); rest.get(o).push(v); }
+  }
+  for (const [o, list] of rest) for (const v of list) { let n = 1; while (n <= 20 && o.done.has(n)) n++; if (n <= 20) o.done.set(n, v.link); }
+}
+/* Nội dung 20 video: kịch bản + tiến độ 20 video có hashtag của từng PG */
 let KB_F = 0;
 function renderKB() {
   const KB = window.KICH_BAN; if (!KB || !$('kb-list') || !D) return;
@@ -576,7 +586,7 @@ function renderKB() {
     const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', done: new Map()};
     if (c.handle) ofHandle[c.handle] = k; pg.set(k, o);
   }
-  for (const v of vids) { const o = pg.get(ofHandle[v.handle]); if (o && v.kb && !o.done.has(v.kb)) o.done.set(v.kb, v.link); }
+  kbFill(pg, ofHandle, vids);
   const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.name.localeCompare(b.name));
   const lam = (n) => rows.filter((r) => r.done.has(n)).length;
   // bảng PG × 20 video
@@ -610,13 +620,13 @@ function renderKB() {
       const d = el('details', 'tk-kbcard'); d.id = 'kb-' + v.so;
       const sm = el('summary'), tt = el('div', 'tk-kbt');
       tt.append(el('b', '', v.ten), el('small', '', 'Tuần ' + v.tuan + ' · ' + v.loai + ' · ' + v.dai));
-      sm.append(el('span', 'tk-kbno', String(v.so)), tt, el('span', 'tk-kbdone', lam(v.so) + '/' + rows.length + ' PG đã làm'));
+      sm.append(el('span', 'tk-kbno', String(v.so)), tt, el('span', 'tk-kbdone', lam(v.so) + '/' + rows.length + ' PG đã tới video ' + v.so));
       const dl = el('dl', 'tk-kbbody');
       const add = (k, val) => { dl.append(el('dt', '', k)); const dd = el('dd'); if (val instanceof Node) dd.append(val); else dd.textContent = val; dl.append(dd); };
       add('Mục tiêu', v.muc_tieu); add('Câu mở', v.mo);
       const ul = el('ul'); for (const x of v.dan_y) ul.append(el('li', '', x)); add('Dàn ý', ul);
       add('Cảnh quay', v.canh); add('Lời mời', v.moi); add('Chú ý', v.chu_y);
-      add('Mã khi đăng', el('code', '', tag + ' #V' + String(v.so).padStart(2, '0')));
+      add('Khi đăng', el('code', '', tag));
       d.append(sm, dl); list.append(d);
     }
   });
@@ -627,10 +637,10 @@ function kbImage() {
   const vids = inSale(inMonth(D.rated)), pg = new Map(), ofHandle = {};
   for (const c of D.channels) {
     if (S.sale && c.sale !== S.sale) continue;
-    const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', done: new Set()};
+    const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', done: new Map()};
     if (c.handle) ofHandle[c.handle] = k; pg.set(k, o);
   }
-  for (const v of vids) { const o = pg.get(ofHandle[v.handle]); if (o && v.kb) o.done.add(v.kb); }
+  kbFill(pg, ofHandle, vids);
   const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.sale.localeCompare(b.sale) || a.name.localeCompare(b.name));
   const W = 1080, P = 36, NAME = 330, CELL = 28, GAP = 3, ROW = 34, HEAD = 200, TOPT = 44, FOOT = 96;
   const H = HEAD + TOPT + rows.length * ROW + FOOT;
@@ -641,11 +651,11 @@ function kbImage() {
   g.fillStyle = '#006b3c'; g.fillRect(0, 0, W, 150);
   g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TIKTOK PG', P, 46);
   g.font = F('800', 38); g.fillText('Nội dung 20 video · tháng ' + S.month, P, 96);
-  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Đăng kèm ' + tag + ' và mã #V01…#V20', P, 130);
+  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Mỗi video có ' + tag + ' = 1 ô xanh', P, 130);
   // tổng
   const tong = rows.reduce((a, r) => a + r.done.size, 0), co = rows.filter((r) => r.done.size).length;
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · ' + tong + '/' + rows.length * 20 + ' video theo kịch bản', P, 184);
+  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · ' + tong + '/' + rows.length * 20 + ' video có ' + tag, P, 184);
   // đầu cột
   const x0 = P + NAME, xEnd = x0 + 20 * (CELL + GAP);
   let y = HEAD + 10;
@@ -673,11 +683,11 @@ function kbImage() {
   });
   // chú thích
   g.textAlign = 'left'; g.fillStyle = '#1fb866'; g.fillRect(P, y + 26, 18, 18);
-  g.fillStyle = '#1d1d1f'; g.font = F('400', 15); g.fillText('Đã đăng video có mã đó', P + 26, y + 41);
+  g.fillStyle = '#1d1d1f'; g.font = F('400', 15); g.fillText('Đã đăng video có ' + tag, P + 26, y + 41);
   g.fillStyle = '#e3e6e4'; g.fillRect(P + 230, y + 26, 18, 18);
   g.fillStyle = '#1d1d1f'; g.fillText('Chưa làm', P + 256, y + 41);
   g.fillStyle = '#6e6e73'; g.font = F('400', 14);
-  g.fillText('Ví dụ video số 1: ghi "' + tag + ' #V01" trong mô tả khi đăng. Kịch bản từng video xem ở mục "Nội dung 20 video".', P, y + 74);
+  g.fillText('Mỗi video đăng có ' + tag + ' trong mô tả được tính 1 video trên target 20. Kịch bản gợi ý xem ở mục "Nội dung 20 video".', P, y + 74);
   return cv;
 }
 function kbMsg(t) { const m = $('kb-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
