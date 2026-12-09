@@ -283,3 +283,7 @@ html,body{margin:0;background:#000}
 .tk-kbbody ul{margin:0;padding-left:18px}
 .tk-kbbody code{background:#2a2a2a;border-radius:6px;padding:1px 6px;color:var(--gold)}
 @media(max-width:620px){.tk-kbrule{grid-template-columns:minmax(0,1fr)}.tk-kbbody{grid-template-columns:minmax(0,1fr)}.tk-kbbody dt{margin-top:6px}}
+.tk-kbhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-top:6px}
+.tk-kbhead .tk-kbh{margin:0}
+.tk-kbbtns{display:flex;gap:8px;flex-wrap:wrap}
+.tk-kbcopy{background:var(--cyan);color:#000}

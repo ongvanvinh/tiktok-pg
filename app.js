@@ -621,6 +621,80 @@ function renderKB() {
     }
   });
 }
+/* Ảnh bảng 20 video để gửi nhóm Zalo cho PG xem */
+function kbImage() {
+  const KB = window.KICH_BAN, tag = (D.meta && D.meta.hashtag) || '#oppodanang';
+  const vids = inSale(inMonth(D.rated)), pg = new Map(), ofHandle = {};
+  for (const c of D.channels) {
+    if (S.sale && c.sale !== S.sale) continue;
+    const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', done: new Set()};
+    if (c.handle) ofHandle[c.handle] = k; pg.set(k, o);
+  }
+  for (const v of vids) { const o = pg.get(ofHandle[v.handle]); if (o && v.kb) o.done.add(v.kb); }
+  const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.sale.localeCompare(b.sale) || a.name.localeCompare(b.name));
+  const W = 1080, P = 36, NAME = 330, CELL = 28, GAP = 3, ROW = 34, HEAD = 200, TOPT = 44, FOOT = 96;
+  const H = HEAD + TOPT + rows.length * ROW + FOOT;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const g = cv.getContext('2d'); g.scale(2, 2);
+  const F = (w, z) => w + ' ' + z + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#006b3c'; g.fillRect(0, 0, W, 150);
+  g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TIKTOK PG', P, 46);
+  g.font = F('800', 38); g.fillText('Nội dung 20 video · tháng ' + S.month, P, 96);
+  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Đăng kèm ' + tag + ' và mã #V01…#V20', P, 130);
+  // tổng
+  const tong = rows.reduce((a, r) => a + r.done.size, 0), co = rows.filter((r) => r.done.size).length;
+  g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
+  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · ' + tong + '/' + rows.length * 20 + ' video theo kịch bản', P, 184);
+  // đầu cột
+  const x0 = P + NAME, xEnd = x0 + 20 * (CELL + GAP);
+  let y = HEAD + 10;
+  g.font = F('700', 14); g.fillStyle = '#6e6e73'; g.textAlign = 'left'; g.fillText('PG', P, y + 18);
+  g.textAlign = 'center';
+  for (let n = 1; n <= 20; n++) g.fillText(String(n), x0 + (n - 1) * (CELL + GAP) + CELL / 2, y + 18);
+  g.fillText('Xong', xEnd + 46, y + 18);
+  y = HEAD + TOPT;
+  // các hàng
+  rows.forEach((r, i) => {
+    if (i % 2) { g.fillStyle = '#f4f6f5'; g.fillRect(P - 10, y, W - 2 * P + 20, ROW); }
+    g.textAlign = 'left'; g.fillStyle = '#1d1d1f'; g.font = F('600', 15);
+    let nm = r.name; while (g.measureText(nm).width > 190 && nm.length > 3) nm = nm.slice(0, -1);
+    g.fillText(nm === r.name ? nm : nm + '…', P, y + 22);
+    g.fillStyle = '#8a8a8e'; g.font = F('400', 12); g.fillText(r.sale, P + 196, y + 22);
+    for (let n = 1; n <= 20; n++) {
+      const cx = x0 + (n - 1) * (CELL + GAP), on = r.done.has(n);
+      g.fillStyle = on ? '#1fb866' : '#e3e6e4';
+      g.beginPath(); g.roundRect ? g.roundRect(cx, y + 5, CELL, ROW - 10, 5) : g.rect(cx, y + 5, CELL, ROW - 10); g.fill();
+      if (on) { g.fillStyle = '#fff'; g.font = F('700', 13); g.textAlign = 'center'; g.fillText('✓', cx + CELL / 2, y + 22); }
+    }
+    g.textAlign = 'center'; g.font = F('800', 16); g.fillStyle = r.done.size ? '#006b3c' : '#c0392b';
+    g.fillText(r.done.size + '/20', xEnd + 46, y + 22);
+    y += ROW;
+  });
+  // chú thích
+  g.textAlign = 'left'; g.fillStyle = '#1fb866'; g.fillRect(P, y + 26, 18, 18);
+  g.fillStyle = '#1d1d1f'; g.font = F('400', 15); g.fillText('Đã đăng video có mã đó', P + 26, y + 41);
+  g.fillStyle = '#e3e6e4'; g.fillRect(P + 230, y + 26, 18, 18);
+  g.fillStyle = '#1d1d1f'; g.fillText('Chưa làm', P + 256, y + 41);
+  g.fillStyle = '#6e6e73'; g.font = F('400', 14);
+  g.fillText('Ví dụ video số 1: ghi "' + tag + ' #V01" trong mô tả khi đăng. Kịch bản từng video xem ở mục "Nội dung 20 video".', P, y + 74);
+  return cv;
+}
+function kbMsg(t) { const m = $('kb-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
+function kbSave(cv) {
+  const a = document.createElement('a'); a.download = 'Noi_dung_20_video_' + S.month.replace('/', '-') + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
+  a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
+}
+$('kb-copy').addEventListener('click', async () => {
+  if (!D || !window.KICH_BAN) return;
+  const cv = kbImage();
+  try {
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+    kbMsg('Đã sao chép ảnh, mở Zalo và dán (Ctrl/⌘ + V) vào nhóm PG.');
+  } catch (e) { kbSave(cv); kbMsg('Máy này không cho sao chép ảnh, đã tải ảnh về để gửi Zalo.'); }
+});
+$('kb-save').addEventListener('click', () => { if (D && window.KICH_BAN) { kbSave(kbImage()); kbMsg('Đã tải ảnh về máy.'); } });
 function openKB(n) { KB_F = 0; renderKB(); const d = $('kb-' + n); if (d) { d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
 const _render = render;
 render = function () { _render(); renderHash(); renderKB(); renderND(); renderOCS(); showTab(TAB, false); };
