@@ -209,3 +209,27 @@ html,body{margin:0;background:#000}
 @media(max-width:620px){.tk-ocstg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tk-ocshash{background:var(--card2);border-left:3px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;color:#d4d4d8}
 .tk-ocshash b{color:var(--ink)}.tk-ocshash b.r{color:var(--red)}.tk-ocshash>b:first-child{display:block;color:var(--gold)}
+
+/* Khối hashtag #oppodanang ở đầu trang chủ */
+.tk-hash{border:2px solid var(--gold);background:linear-gradient(135deg,rgba(255,197,61,.16),transparent 55%),var(--card)}
+.tk-hashhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.tk-hashhead h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.tk-hashtag{color:var(--gold)}
+.tk-hashkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-hashkpi>div{background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--gold)}
+.tk-hashkpi>div.bad{border-top-color:var(--red)}
+.tk-hashkpi small{font-size:12px;color:var(--mute);line-height:1.35}
+.tk-hashcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+.tk-hashcols h3{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.tk-hashpg,.tk-hashvid{display:flex;flex-direction:column;gap:6px}
+.tk-hashpg div,.tk-hashvid a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:14px}
+.tk-hashvid a{color:var(--ink)}
+.tk-hashvid a:hover{background:#2a2a2a}
+.tk-hashpg span,.tk-hashvid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-hashpg small,.tk-hashvid small{color:var(--mute);font-size:12px}
+.tk-hashpg b,.tk-hashvid b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-hashmiss{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}
+.tk-hashmiss span{background:rgba(254,44,85,.14);color:#ffd1da;border-radius:99px;padding:3px 10px;font-size:13px}
+.tk-hash .tk-empty{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:820px){.tk-hashcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.tk-hashkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}

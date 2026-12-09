@@ -500,8 +500,37 @@ async function loadOCS() {
   renderOCS();
 }
 $('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); });
+/* Khối #oppodanang ở đầu trang chủ */
+function renderHash() {
+  if (!$('hashtag-dn') || !D) return;
+  const tag = (D.meta && D.meta.hashtag) || '#oppodanang', tu = D.meta && D.meta.hashtag_tu;
+  const vids = inSale(inMonth(D.rated)), co = vids.filter((v) => v.tag_bb);
+  set('h-tag', tag); set('h-month', S.month); set('h-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  set('h-videos', fNum(co.length)); set('h-all', fNum(vids.length)); set('h-pct', vids.length ? Math.round(co.length / vids.length * 100) + '%' : '0%');
+  set('h-views', fNum(co.reduce((a, v) => a + v.views, 0)));
+  const byPg = new Map();
+  for (const v of vids) { const k = v.name + '|' + v.sale; const o = byPg.get(k) || {name: v.name, sale: v.sale, all: 0, tag: 0, views: 0}; o.all++; if (v.tag_bb) { o.tag++; o.views += v.views; } byPg.set(k, o); }
+  const pgs = [...byPg.values()], dung = pgs.filter((p) => p.tag), miss = pgs.filter((p) => !p.tag).sort((a, b) => b.all - a.all);
+  set('h-pg', fNum(dung.length)); set('h-pgall', fNum(pgs.length)); set('h-miss', fNum(miss.length)); set('h-misscnt', fNum(miss.length));
+  const top = $('h-top'); top.replaceChildren();
+  for (const p of dung.sort((a, b) => b.tag - a.tag || b.views - a.views).slice(0, 8)) {
+    const d = el('div'); const n = el('span'); n.append(el('span', '', p.name), el('br'), el('small', '', p.sale));
+    d.append(n, el('b', '', p.tag + '/' + p.all + ' video')); top.append(d);
+  }
+  if (!dung.length) top.append(el('p', 'tk-empty', 'Chưa PG nào gắn ' + tag + ' trong tháng này.'));
+  const list = $('h-list'); list.replaceChildren();
+  for (const v of co.slice().sort((a, b) => b.date.localeCompare(a.date) || b.views - a.views).slice(0, 8)) {
+    const a = link(v.link, ''); const n = el('span'); n.append(el('span', '', v.name), el('br'), el('small', '', fDay(v.date) + ' · ' + (v.tags || tag)));
+    a.append(n, el('b', '', fNum(v.views) + ' view')); list.append(a);
+  }
+  if (!co.length) list.append(el('p', 'tk-empty', 'Chưa có video nào gắn ' + tag + '.'));
+  const ml = $('h-misslist'); ml.replaceChildren();
+  for (const p of miss) ml.append(el('span', '', p.name + ' (' + p.all + ' video)'));
+  if (!miss.length) ml.append(el('p', 'tk-empty', 'PG nào có đăng cũng đã gắn hashtag.'));
+  set('h-note', 'Đếm video có ' + tag + ' trong caption (chữ hoa hay thường đều được). ' + (tu ? 'Từ ' + fDate(tu) + ', video về OPPO thiếu hashtag không được tính vào target và OCS. ' : '') + 'Chọn Team Sale ở trên để xem riêng từng team.');
+}
 const _render = render;
-render = function () { _render(); renderND(); renderOCS(); showTab(TAB, false); };
+render = function () { _render(); renderHash(); renderND(); renderOCS(); showTab(TAB, false); };
 loadND(); loadOCS();
 showTab(TAB, false);
 load(false);
