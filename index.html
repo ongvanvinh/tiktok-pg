@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>TikTok PGs</title>
-<link rel="stylesheet" href="style.css?v=202612091">
+<link rel="stylesheet" href="style.css?v=202612092">
 </head>
 <body>
 <div class="tk">
@@ -35,17 +35,29 @@
 
   <section class="tk-card tk-hash" id="hashtag-dn" data-tab="tong">
     <div class="tk-hashhead"><h2><span class="tk-hashtag" id="h-tag">#oppodanang</span> tháng <span id="h-month">—</span></h2><span class="tk-note" id="h-scope">Cả khu vực</span></div>
+    <div class="tk-hashtarget">
+      <div class="tk-hashtline"><span><b class="tk-big" id="h-videos">—</b> / <b id="h-target">—</b> video có hashtag</span><span class="tk-hashpct" id="h-pct">—</span></div>
+      <div class="tk-hashtrack" role="img" id="h-track"><i id="h-fill"></i><s id="h-pace"></s></div>
+      <p class="tk-note" id="h-pacetxt">—</p>
+    </div>
     <div class="tk-hashkpi">
-      <div><span class="tk-big" id="h-videos">—</span><small>video có hashtag<br>trên <span id="h-all">—</span> video đã đăng (<span id="h-pct">—</span>)</small></div>
-      <div><span class="tk-big"><span id="h-pg">—</span>/<span id="h-pgall">—</span></span><small>PG có dùng hashtag<br>trên số PG có đăng video</small></div>
-      <div><span class="tk-big" id="h-views">—</span><small>view của video có hashtag</small></div>
-      <div class="bad"><span class="tk-big" id="h-miss">—</span><small>PG có đăng nhưng<br>chưa gắn hashtag</small></div>
+      <div class="ok"><span class="tk-big"><span id="h-pgdone">—</span>/<span id="h-pgall">—</span></span><small>PG đã làm video<br>có hashtag</small></div>
+      <div class="bad"><span class="tk-big" id="h-pgnone">—</span><small>PG chưa có video<br>có hashtag</small></div>
+      <div><span class="tk-big" id="h-pgfull">—</span><small>PG đủ <span class="h-tpg">20</span> video</small></div>
+      <div><span class="tk-big" id="h-views">—</span><small>view của video<br>có hashtag</small></div>
     </div>
-    <div class="tk-hashcols">
-      <div><h3>PG gắn hashtag nhiều nhất</h3><div class="tk-hashpg" id="h-top"></div></div>
-      <div><h3>Video mới nhất có hashtag</h3><div class="tk-hashvid" id="h-list"></div></div>
+    <div class="tk-hashcols2">
+      <div class="tk-hashbox ok">
+        <div class="tk-hashboxh"><h3>PG đã làm video (<span id="h-donecnt">—</span>)</h3><button type="button" class="tk-copy" data-copy="done">Sao chép</button></div>
+        <div class="tk-hashpg" id="h-done"></div>
+      </div>
+      <div class="tk-hashbox bad">
+        <div class="tk-hashboxh"><h3>PG chưa có video (<span id="h-nonecnt">—</span>)</h3><button type="button" class="tk-copy" data-copy="none">Sao chép</button></div>
+        <div class="tk-hashpg" id="h-none"></div>
+      </div>
     </div>
-    <details><summary>PG có đăng nhưng chưa gắn hashtag (<span id="h-misscnt">—</span>), cần nhắc</summary><div class="tk-hashmiss" id="h-misslist"></div></details>
+    <details><summary>Video mới nhất có hashtag</summary><div class="tk-hashvid" id="h-list"></div></details>
+    <p class="tk-ok" id="h-copied" hidden>Đã sao chép, dán vào Zalo để báo cáo.</p>
     <p class="tk-note" id="h-note">—</p>
   </section>
 
@@ -121,7 +133,7 @@
     <div class="tk-ndsales" id="ocs-sales"></div>
     <div class="tk-ocsfilter" id="ocs-filter" role="group" aria-label="Lọc PG"></div>
     <div class="tk-ndlist" id="ocs-list"></div>
-    <p class="tk-note">Chọn tháng ở trên để xem tháng trước. Target tháng: mỗi PG <span id="ocs-tgso">20</span> video về OPPO (sửa ở dòng TARGET_VIDEO_OPPO trong cau_hinh.txt); tiến độ = target chia đều theo số ngày đã qua. Tính từ đầu tháng tới lúc robot đọc <span id="ocs-luc">—</span>; HO chốt số lúc 23:59 ngày cuối tháng. Mỗi PG tính 1 kênh tốt nhất. Video đúng định hướng = caption nói về OPPO hoặc trải nghiệm, khuyến mãi cửa hàng (robot chỉ đọc chữ và hashtag, video không caption cần Trainer xem tay). Tương tác = (tim + bình luận) ÷ lượt xem các video trong tháng. Follower lấy ngày <span id="ocs-flngay">—</span> và phải không thấp hơn đầu tháng. Không tính được: kênh đã xác thực, video tự làm, bình luận hợp lệ, mua tương tác.</p>
+    <p class="tk-note">Chọn tháng ở trên để xem tháng trước. Target tháng: mỗi PG <span id="ocs-tgso">20</span> video có hashtag bắt buộc (sửa ở dòng TARGET_VIDEO_OPPO trong cau_hinh.txt); tiến độ = target chia đều theo số ngày đã qua. Tính từ đầu tháng tới lúc robot đọc <span id="ocs-luc">—</span>; HO chốt số lúc 23:59 ngày cuối tháng. Mỗi PG tính 1 kênh tốt nhất. Video đúng định hướng = caption nói về OPPO hoặc trải nghiệm, khuyến mãi cửa hàng (robot chỉ đọc chữ và hashtag, video không caption cần Trainer xem tay). Tương tác = (tim + bình luận) ÷ lượt xem các video trong tháng. Follower lấy ngày <span id="ocs-flngay">—</span> và phải không thấp hơn đầu tháng. Không tính được: kênh đã xác thực, video tự làm, bình luận hợp lệ, mua tương tác.</p>
   </section>
 
   <section class="tk-card" id="nhom-video" data-tab="chat">
@@ -177,6 +189,6 @@
     </ul>
   </details>
 </div>
-<script src="app.js?v=202612091"></script>
+<script src="app.js?v=202612092"></script>
 </body>
 </html>

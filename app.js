@@ -423,8 +423,8 @@ function renderOCS() {
   /* target video về OPPO mỗi tháng */
   const tg = T.target, td = T.tien_do, xong = !T.con_ngay;
   set('ocs-tgso', String(tg));
-  const tgDat = mine.filter((r) => r.dung >= tg).length, tgKip = mine.filter((r) => r.dung < tg && r.dung >= td).length;
-  for (const [n, lab, cls] of [[tg, 'Target video về OPPO/PG/tháng', ''], [tgDat, 'PG đạt target ' + tg + ' video', 'ok'],
+  const nt = (r) => r.so_tag || 0, tgDat = mine.filter((r) => nt(r) >= tg).length, tgKip = mine.filter((r) => nt(r) < tg && nt(r) >= td).length;
+  for (const [n, lab, cls] of [[tg, 'Target video có ' + (OCS.hashtag || 'hashtag') + '/PG/tháng', ''], [tgDat, 'PG đạt target ' + tg + ' video', 'ok'],
     ...(xong ? [] : [[tgKip, 'PG đúng tiến độ (từ ' + td + ' video tới nay)', 'warn']]),
     [mine.length - tgDat - (xong ? 0 : tgKip), xong ? 'PG không đạt target' : 'PG chậm tiến độ', 'bad']]) {
     const d = el('div', cls); d.append(el('b', '', fNum(n)), document.createTextNode(lab)); $('ocs-tg').append(d);
@@ -480,13 +480,14 @@ function renderOCS() {
     mid.append(ocsBar('Follower', r.followers || 0, 2000, r.followers === null ? 'chưa có' : fNum(r.followers)),
       ocsBar('Video', r.them ? Math.max(0, 8 - r.them) : 8, 8, r.dung + '/' + r.videos + ' về OPPO'),
       ocsBar('Tương tác', r.er || 0, 10, r.er === null ? '—' : String(r.er).replace('.', ',') + '%'));
-    const tb = ocsBar('Target ' + tg, r.dung, tg, r.dung + '/' + tg + ' video'); tb.classList.add('tg'); mid.append(tb);
+    const tb = ocsBar('Target ' + tg, r.so_tag || 0, tg, (r.so_tag || 0) + '/' + tg + ' video'); tb.classList.add('tg'); mid.append(tb);
     const go = el('div', 'tk-ndgo');
     if (r.moc) { go.append(el('span', 'tk-pill ok', 'Đạt ' + r.moc + ' · ' + fNum(r.tien) + 'đ')); if (r.len_moc) go.append(el('span', '', r.len_moc)); }
     else { go.append(el('span', 'tk-pill ' + (ocsGan(r) ? 'warn' : 'bad'), ocsGan(r) ? 'Gần đạt' : 'Chưa đạt')); go.append(el('span', '', 'Thiếu: ' + r.thieu.join('; '))); }
-    if (r.dung < tg) go.append(el('span', r.dung < td || xong ? 'tk-warn' : '', xong ? 'Target: thiếu ' + (tg - r.dung) + ' video về OPPO'
-      : r.dung < td ? 'Target: chậm ' + (td - r.dung) + ' video so với tiến độ, còn ' + (tg - r.dung) + ' video trong ' + T.con_ngay + ' ngày' : 'Target: đúng tiến độ, còn ' + (tg - r.dung) + ' video'));
-    else go.append(el('span', '', 'Đạt target ' + tg + ' video về OPPO'));
+    const n2 = r.so_tag || 0;
+    if (n2 < tg) go.append(el('span', n2 < td || xong ? 'tk-warn' : '', xong ? 'Target: thiếu ' + (tg - n2) + ' video có hashtag'
+      : n2 < td ? 'Target: chậm ' + (td - n2) + ' video so với tiến độ, còn ' + (tg - n2) + ' video trong ' + T.con_ngay + ' ngày' : 'Target: đúng tiến độ, còn ' + (tg - n2) + ' video'));
+    else go.append(el('span', '', 'Đạt target ' + tg + ' video có hashtag'));
     if (OCS.hashtag && r.handle) go.append(el('span', r.thieu_tag ? 'tk-warn' : '', OCS.hashtag + ': ' + (r.so_tag || 0) + '/' + r.videos + ' video có hashtag'
       + (r.thieu_tag ? ', ' + r.thieu_tag + ' video OPPO bị loại vì thiếu' : '')));
     if (r.trong) go.append(el('span', '', r.trong + ' video không caption, Trainer xem tay'));
@@ -500,35 +501,68 @@ async function loadOCS() {
   renderOCS();
 }
 $('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); });
-/* Khối #oppodanang ở đầu trang chủ */
+/* Khối #oppodanang ở đầu trang chủ: tiến độ target + PG đã làm / chưa có video */
+let HASH_TXT = {done: '', none: ''};
 function renderHash() {
   if (!$('hashtag-dn') || !D) return;
-  const tag = (D.meta && D.meta.hashtag) || '#oppodanang', tu = D.meta && D.meta.hashtag_tu;
+  const M = D.meta || {}, tag = M.hashtag || '#oppodanang', tu = M.hashtag_tu, tpg = M.target_pg || 20;
   const vids = inSale(inMonth(D.rated)), co = vids.filter((v) => v.tag_bb);
-  set('h-tag', tag); set('h-month', S.month); set('h-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
-  set('h-videos', fNum(co.length)); set('h-all', fNum(vids.length)); set('h-pct', vids.length ? Math.round(co.length / vids.length * 100) + '%' : '0%');
-  set('h-views', fNum(co.reduce((a, v) => a + v.views, 0)));
-  const byPg = new Map();
-  for (const v of vids) { const k = v.name + '|' + v.sale; const o = byPg.get(k) || {name: v.name, sale: v.sale, all: 0, tag: 0, views: 0}; o.all++; if (v.tag_bb) { o.tag++; o.views += v.views; } byPg.set(k, o); }
-  const pgs = [...byPg.values()], dung = pgs.filter((p) => p.tag), miss = pgs.filter((p) => !p.tag).sort((a, b) => b.all - a.all);
-  set('h-pg', fNum(dung.length)); set('h-pgall', fNum(pgs.length)); set('h-miss', fNum(miss.length)); set('h-misscnt', fNum(miss.length));
-  const top = $('h-top'); top.replaceChildren();
-  for (const p of dung.sort((a, b) => b.tag - a.tag || b.views - a.views).slice(0, 8)) {
-    const d = el('div'); const n = el('span'); n.append(el('span', '', p.name), el('br'), el('small', '', p.sale));
-    d.append(n, el('b', '', p.tag + '/' + p.all + ' video')); top.append(d);
+  // danh sách PG (kể cả chưa có kênh), gộp các kênh của cùng 1 PG
+  const pg = new Map(), ofHandle = {};
+  for (const c of D.channels) {
+    if (S.sale && c.sale !== S.sale) continue;
+    const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', tag: 0, all: 0, views: 0, nochan: !!c.no_channel, found: false};
+    if (c.handle) ofHandle[c.handle] = k; if (c.found) o.found = true; pg.set(k, o);
   }
-  if (!dung.length) top.append(el('p', 'tk-empty', 'Chưa PG nào gắn ' + tag + ' trong tháng này.'));
+  for (const v of vids) { const o = pg.get(ofHandle[v.handle]); if (!o) continue; o.all++; if (v.tag_bb) { o.tag++; o.views += v.views; } }
+  const pgs = [...pg.values()], done = pgs.filter((p) => p.tag).sort((a, b) => b.tag - a.tag || b.views - a.views),
+    none = pgs.filter((p) => !p.tag).sort((a, b) => b.all - a.all || a.sale.localeCompare(b.sale) || a.name.localeCompare(b.name));
+  const target = S.sale || !M.target_tong ? pgs.length * tpg : M.target_tong;
+  // tiến độ theo ngày
+  const [mm, yy] = S.month.split('/').map(Number), dim = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  const capM = Number(D.at.slice(5, 7)), capY = Number(D.at.slice(0, 4)), capD = Number(D.at.slice(8, 10));
+  const day = capY === yy && capM === mm ? capD : dim, pace = Math.ceil(target * day / dim);
+  set('h-tag', tag); set('h-month', S.month); set('h-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  set('h-videos', fNum(co.length)); set('h-target', fNum(target)); for (const e of document.querySelectorAll('.h-tpg')) e.textContent = tpg;
+  const p = target ? co.length / target : 0; set('h-pct', Math.round(p * 1000) / 10 + '%');
+  $('h-fill').style.width = Math.min(100, p * 100) + '%'; $('h-pace').style.left = Math.min(100, pace / target * 100) + '%';
+  $('h-track').setAttribute('aria-label', co.length + ' trên ' + target + ' video, tiến độ cần ' + pace);
+  set('h-pacetxt', day < dim ? 'Vạch trắng là tiến độ cần có tới ngày ' + day + '/' + mm + ': ' + fNum(pace) + ' video. ' + (co.length >= pace ? 'Đang đúng tiến độ.' : 'Đang chậm ' + fNum(pace - co.length) + ' video. ') + 'Còn ' + fNum(Math.max(0, target - co.length)) + ' video trong ' + (dim - day) + ' ngày (khoảng ' + fNum(Math.ceil(Math.max(0, target - co.length) / Math.max(1, dim - day))) + ' video/ngày).'
+    : 'Tháng đã hết: đạt ' + fNum(co.length) + '/' + fNum(target) + ' video.');
+  set('h-pgdone', fNum(done.length)); set('h-pgall', fNum(pgs.length)); set('h-pgnone', fNum(none.length));
+  set('h-pgfull', fNum(done.filter((x) => x.tag >= tpg).length)); set('h-views', fNum(co.reduce((a, v) => a + v.views, 0)));
+  set('h-donecnt', fNum(done.length)); set('h-nonecnt', fNum(none.length));
+  const box = $('h-done'); box.replaceChildren();
+  for (const x of done) {
+    const d = el('div'); const n = el('span'); n.append(el('span', '', x.name), el('br'), el('small', '', x.sale));
+    const pr = el('div', 'pr'); const i = el('i'); i.style.width = Math.min(100, x.tag / tpg * 100) + '%'; pr.append(i);
+    d.append(n, el('b', '', x.tag + '/' + tpg + ' video'), pr); box.append(d);
+  }
+  if (!done.length) box.append(el('p', 'tk-empty', 'Chưa PG nào có video gắn ' + tag + '.'));
+  const why = (x) => x.nochan ? 'chưa có kênh TikTok' : !x.found ? 'kênh chưa có video' : x.all ? 'đăng ' + x.all + ' video nhưng chưa gắn ' + tag : 'chưa đăng video tháng này';
+  const nb = $('h-none'); nb.replaceChildren();
+  for (const x of none) {
+    const d = el('div'); const n = el('span'); n.append(el('span', '', x.name), el('br'), el('small', '', x.sale + ' · ' + why(x)));
+    d.append(n, el('b', '', '0/' + tpg)); nb.append(d);
+  }
+  if (!none.length) nb.append(el('p', 'tk-empty', 'PG nào cũng đã có video gắn ' + tag + '.'));
+  const head = tag + ' tháng ' + S.month + (S.sale ? ' - Team ' + S.sale : '') + ' (số lấy ' + D.at.slice(11, 16) + ' ' + fDate(D.at) + ')\n'
+    + 'Tổng: ' + co.length + '/' + target + ' video (' + Math.round(p * 1000) / 10 + '%)\n';
+  HASH_TXT.done = head + 'PG đã làm video (' + done.length + '/' + pgs.length + '):\n' + done.map((x, i) => (i + 1) + '. ' + x.name + ' (' + x.sale + '): ' + x.tag + '/' + tpg + ' video').join('\n');
+  HASH_TXT.none = head + 'PG chưa có video (' + none.length + '/' + pgs.length + '):\n' + none.map((x, i) => (i + 1) + '. ' + x.name + ' (' + x.sale + '): ' + why(x)).join('\n');
   const list = $('h-list'); list.replaceChildren();
-  for (const v of co.slice().sort((a, b) => b.date.localeCompare(a.date) || b.views - a.views).slice(0, 8)) {
+  for (const v of co.slice().sort((a, b) => b.date.localeCompare(a.date) || b.views - a.views).slice(0, 15)) {
     const a = link(v.link, ''); const n = el('span'); n.append(el('span', '', v.name), el('br'), el('small', '', fDay(v.date) + ' · ' + (v.tags || tag)));
     a.append(n, el('b', '', fNum(v.views) + ' view')); list.append(a);
   }
   if (!co.length) list.append(el('p', 'tk-empty', 'Chưa có video nào gắn ' + tag + '.'));
-  const ml = $('h-misslist'); ml.replaceChildren();
-  for (const p of miss) ml.append(el('span', '', p.name + ' (' + p.all + ' video)'));
-  if (!miss.length) ml.append(el('p', 'tk-empty', 'PG nào có đăng cũng đã gắn hashtag.'));
-  set('h-note', 'Đếm video có ' + tag + ' trong caption (chữ hoa hay thường đều được). ' + (tu ? 'Từ ' + fDate(tu) + ', video về OPPO thiếu hashtag không được tính vào target và OCS. ' : '') + 'Chọn Team Sale ở trên để xem riêng từng team.');
+  set('h-note', 'Đếm video có ' + tag + ' trong caption (chữ hoa hay thường đều được). Target: mỗi PG ' + tpg + ' video, cả khu vực ' + fNum(M.target_tong || pgs.length * tpg) + ' video/tháng; chọn Team Sale thì target = số PG của team × ' + tpg + '. ' + (tu ? 'Từ ' + fDate(tu) + ', video về OPPO thiếu hashtag không được tính vào OCS. ' : '') + 'Bấm "Sao chép" để dán danh sách vào Zalo.');
 }
+for (const b of document.querySelectorAll('.tk-copy')) b.addEventListener('click', async () => {
+  const t = HASH_TXT[b.dataset.copy] || '';
+  try { await navigator.clipboard.writeText(t); } catch (e) { const ta = el('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+  $('h-copied').hidden = false; setTimeout(() => { $('h-copied').hidden = true; }, 2500);
+});
 const _render = render;
 render = function () { _render(); renderHash(); renderND(); renderOCS(); showTab(TAB, false); };
 loadND(); loadOCS();
