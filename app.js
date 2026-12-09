@@ -16,7 +16,7 @@ const row = (cells) => { const tr = el('tr'); for (const [v, cls, lab] of cells)
 
 let D = null;                                  // tất cả số đã tính
 const S = {month: '', sale: '', sort: 'views', dir: -1, q: ''};
-try { S.sale = localStorage.getItem('tk_sale') || ''; } catch (e) {}
+try { localStorage.removeItem('tk_sale'); } catch (e) {}   // luôn mở ở Cả khu vực, không nhớ team đã chọn
 
 /* ---------- tính toán ---------- */
 function build(channels, videos, meta) {
@@ -295,7 +295,7 @@ function drawDaily(vmine, total) {
 
 /* ---------- điều khiển ---------- */
 function pickSale(s, scroll) {
-  S.sale = s; try { localStorage.setItem('tk_sale', s); } catch (e) {}
+  S.sale = s;
   $('chon-sale').value = s; if (s) TAB = 'tong'; render();
   if (scroll && s) $('ket-qua-team').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
