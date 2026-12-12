@@ -706,6 +706,41 @@ $('kb-copy').addEventListener('click', async () => {
 });
 $('kb-save').addEventListener('click', () => { if (D && window.KICH_BAN) { kbSave(kbImage()); kbMsg('Đã tải ảnh về máy.'); } });
 function openKB(n) { KB_F = 0; renderKB(); const d = $('kb-' + n); if (d) { d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
+/* Nút "Sao chép ảnh" cho từng mục: chụp mục đó thành ảnh PNG để dán Zalo */
+let H2C = null;
+function loadH2C() {
+  if (window.html2canvas) return Promise.resolve();
+  if (!H2C) H2C = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+  return H2C;
+}
+async function snapSection(sec, btn) {
+  const old = btn.textContent; btn.textContent = 'Đang tạo ảnh…'; btn.disabled = true;
+  const stamp = el('div', 'tk-stamp', ((D.meta && D.meta.khu_vuc) || '') + (S.sale ? ' · Team ' + S.sale : ' · Cả khu vực') + ' · Tháng ' + S.month + ' · Số lấy lúc ' + D.at.slice(11, 16) + ' ' + fDate(D.at));
+  sec.prepend(stamp);
+  const scrolls = [...sec.querySelectorAll('*')].filter((e) => { const c = getComputedStyle(e); return /auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight; });
+  const saved = scrolls.map((e) => [e, e.style.maxHeight, e.style.overflow]); scrolls.forEach((e) => { e.style.maxHeight = 'none'; e.style.overflow = 'visible'; });
+  let msg = '';
+  try {
+    await loadH2C();
+    const cv = await window.html2canvas(sec, {backgroundColor: '#000', scale: 2, useCORS: true, logging: false, ignoreElements: (e) => e.classList && e.classList.contains('tk-snap')});
+    try {
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+      msg = 'Đã sao chép ảnh, dán vào Zalo';
+    } catch (e) {
+      const a = document.createElement('a'); a.download = (sec.id || 'tiktok') + '_' + S.month.replace('/', '-') + '.png'; a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
+      msg = 'Đã tải ảnh về máy';
+    }
+  } catch (e) { msg = 'Chưa tạo được ảnh, thử lại'; }
+  stamp.remove(); saved.forEach(([e, m, o]) => { e.style.maxHeight = m; e.style.overflow = o; });
+  btn.textContent = msg; setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
+}
+document.querySelectorAll('section[data-tab]').forEach((sec) => {
+  if (sec.id === 'noi-dung-20' || sec.id === 'chi-so') return;
+  const btn = el('button', 'tk-snap', '📷 Sao chép ảnh'); btn.type = 'button';
+  btn.onclick = () => { if (D) snapSection(sec, btn); };
+  sec.classList.add('tk-hassnap'); sec.prepend(btn);
+});
 const _render = render;
 render = function () { _render(); renderHash(); renderKB(); renderND(); renderOCS(); showTab(TAB, false); };
 loadND(); loadOCS();

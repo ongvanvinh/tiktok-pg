@@ -287,3 +287,9 @@ html,body{margin:0;background:#000}
 .tk-kbhead .tk-kbh{margin:0}
 .tk-kbbtns{display:flex;gap:8px;flex-wrap:wrap}
 .tk-kbcopy{background:var(--cyan);color:#000}
+.tk-hassnap{position:relative}
+.tk-snap{position:absolute;top:12px;right:12px;z-index:3;font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+.tk-snap:hover{border-color:var(--cyan)}
+.tk-hassnap > h2,.tk-hassnap > .tk-hashhead{padding-right:150px}
+.tk-stamp{font-size:13px;color:var(--mute);margin-bottom:6px}
+@media(max-width:620px){.tk-snap{position:static;align-self:flex-end;margin-bottom:-4px}.tk-hassnap > h2,.tk-hassnap > .tk-hashhead{padding-right:0}}
