@@ -293,3 +293,5 @@ html,body{margin:0;background:#000}
 .tk-hassnap > h2,.tk-hassnap > .tk-hashhead{padding-right:150px}
 .tk-stamp{font-size:13px;color:var(--mute);margin-bottom:6px}
 @media(max-width:620px){.tk-snap{position:static;align-self:flex-end;margin-bottom:-4px}.tk-hassnap > h2,.tk-hassnap > .tk-hashhead{padding-right:0}}
+.tk-boxbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tk-boxsnap{background:var(--cyan);color:#000;border-color:var(--cyan);font-weight:700}

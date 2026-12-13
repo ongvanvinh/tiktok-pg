@@ -722,7 +722,7 @@ async function snapSection(sec, btn) {
   let msg = '';
   try {
     await loadH2C();
-    const cv = await window.html2canvas(sec, {backgroundColor: '#000', scale: 2, useCORS: true, logging: false, ignoreElements: (e) => e.classList && e.classList.contains('tk-snap')});
+    const cv = await window.html2canvas(sec, {backgroundColor: '#000', scale: 2, useCORS: true, logging: false, ignoreElements: (e) => e.classList && (e.classList.contains('tk-snap') || e.classList.contains('tk-copy'))});
     try {
       const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
@@ -735,6 +735,9 @@ async function snapSection(sec, btn) {
   stamp.remove(); saved.forEach(([e, m, o]) => { e.style.maxHeight = m; e.style.overflow = o; });
   btn.textContent = msg; setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
 }
+document.querySelectorAll('.tk-boxsnap').forEach((btn) => {
+  btn.onclick = () => { if (D) snapSection(btn.closest('.tk-hashbox'), btn); };
+});
 document.querySelectorAll('section[data-tab]').forEach((sec) => {
   if (sec.id === 'noi-dung-20' || sec.id === 'chi-so') return;
   const btn = el('button', 'tk-snap', '📷 Sao chép ảnh'); btn.type = 'button';
