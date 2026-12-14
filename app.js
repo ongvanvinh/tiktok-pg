@@ -177,11 +177,11 @@ let render = function () {
   const gO = countG(op); set('o-cao', fNum(gO.cao)); set('o-giua', fNum(gO.giua)); set('o-thap', fNum(gO.thap));
   const gName = {cao: '🔥 Trên 1.000', giua: '✅ 300–1.000', thap: '🧊 Dưới 300'};
   const ob = $('oppo-table'); ob.replaceChildren();
-  for (const v of [...op].sort((a, b) => b.views - a.views)) {
-    ob.append(row([[fDay(v.date), '', 'Ngày'], [v.name, '', 'PG'], [v.sale, '', 'Team'], [fNum(v.views), 'n', 'View'], [fNum(v.likes), 'n', 'Tim'],
+  [...op].sort((a, b) => b.views - a.views).forEach((v, i) => {
+    ob.append(row([[String(i + 1), 'n', '#'], [fDay(v.date), '', 'Ngày'], [v.name, '', 'PG'], [v.sale, '', 'Team'], [fNum(v.views), 'n', 'View'], [fNum(v.likes), 'n', 'Tim'],
       [fNum(v.comments), 'n', 'Bình luận'], [fPct(v.er), 'n', 'Tương tác'], [gName[v.group], '', 'Nhóm'], [v.tags, 'w', 'Hashtag'],
       [v.comment, 'w', 'Nhận xét'], [link(v.link, 'Xem ▶'), '', '']]));
-  }
+  });
 
   // chất lượng tất cả video
   set('g-cao', fNum(gMine.cao)); set('g-giua', fNum(gMine.giua)); set('g-thap', fNum(gMine.thap));
