@@ -268,7 +268,7 @@ html,body{margin:0;background:#000}
 .tk-kbgrid i{display:inline-block;width:18px;height:18px;border-radius:5px;background:#2a2a2a;vertical-align:middle}
 .tk-kbgrid i.on{background:#3ddc84}
 .tk-kbgrid td.n{font-weight:800;white-space:nowrap;padding:0 10px}
-.tk-kbgrid td.n.red{color:#ff3b30}
+.tk-kbgrid td.n .red{color:#ff3b30}
 .tk-kbgrid td.n.zero{color:var(--mute)}
 .tk-kblist{display:flex;flex-direction:column;gap:8px}
 .tk-kbphase{margin:8px 0 0;font-size:15px;color:var(--cyan)}
