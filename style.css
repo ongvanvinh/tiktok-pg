@@ -296,3 +296,9 @@ html,body{margin:0;background:#000}
 .tk-boxbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .tk-boxsnap{background:var(--cyan);color:#000;border-color:var(--cyan);font-weight:700}
 .tk-oppotab{max-height:40rem}
+.tk-kbtotal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-kbtotal div{background:var(--card2);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.tk-kbtotal div:first-child{border-color:var(--cyan)}
+.tk-kbtotal .tk-big{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.tk-kbtotal small{color:var(--mute);font-size:13px}
+@media(max-width:620px){.tk-kbtotal{grid-template-columns:repeat(2,minmax(0,1fr))}}

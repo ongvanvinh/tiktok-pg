@@ -588,6 +588,12 @@ function renderKB() {
   }
   kbFill(pg, ofHandle, vids);
   const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.name.localeCompare(b.name));
+  const tagV = vids.filter((v) => v.tag_bb && pg.has(ofHandle[v.handle]));
+  const tgt = S.sale ? pg.size * ((D.meta && D.meta.target_pg) || 20) : ((D.meta && D.meta.target_tong) || pg.size * 20);
+  set('kb-tot-v', fNum(tagV.length)); set('kb-tot-t', fNum(tgt));
+  set('kb-tot-pg', new Set(tagV.map((v) => ofHandle[v.handle])).size + '/' + pg.size);
+  set('kb-tot-du', fNum([...pg.values()].filter((r) => r.done.size >= 20).length));
+  set('kb-tot-view', fNum(tagV.reduce((n, v) => n + v.views, 0)));
   const lam = (n) => rows.filter((r) => r.done.has(n)).length;
   // bảng PG × 20 video
   const t = el('table'), hr = el('tr'); hr.append(el('th', '', 'PG'));
@@ -653,9 +659,10 @@ function kbImage() {
   g.font = F('800', 38); g.fillText('Nội dung 20 video · tháng ' + S.month, P, 96);
   g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Mỗi video có ' + tag + ' = 1 ô xanh', P, 130);
   // tổng
-  const tong = rows.reduce((a, r) => a + r.done.size, 0), co = rows.filter((r) => r.done.size).length;
+  const tong = vids.filter((v) => v.tag_bb && pg.has(ofHandle[v.handle])).length, co = rows.filter((r) => r.done.size).length;
+  const tgtI = S.sale ? rows.length * ((D.meta && D.meta.target_pg) || 20) : ((D.meta && D.meta.target_tong) || rows.length * 20);
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · ' + tong + '/' + rows.length * 20 + ' video có ' + tag, P, 184);
+  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · Tổng ' + tong + '/' + tgtI + ' video có ' + tag, P, 184);
   // đầu cột
   const x0 = P + NAME, xEnd = x0 + 20 * (CELL + GAP);
   let y = HEAD + 10;
