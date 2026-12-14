@@ -638,7 +638,7 @@ function renderKB() {
   });
 }
 /* Ảnh bảng 20 video để gửi nhóm Zalo cho PG xem */
-function kbImage() {
+function kbImage(mode) {
   const KB = window.KICH_BAN, tag = (D.meta && D.meta.hashtag) || '#oppodanang';
   const vids = inSale(inMonth(D.rated)), pg = new Map(), ofHandle = {};
   for (const c of D.channels) {
@@ -649,20 +649,21 @@ function kbImage() {
   kbFill(pg, ofHandle, vids);
   const rows = [...pg.values()].sort((a, b) => b.done.size - a.done.size || a.sale.localeCompare(b.sale) || a.name.localeCompare(b.name));
   const W = 1080, P = 36, NAME = 330, CELL = 28, GAP = 3, ROW = 34, HEAD = 200, TOPT = 44, FOOT = 96;
-  const H = HEAD + TOPT + rows.length * ROW + FOOT;
+  const show = mode === 'co' ? rows.filter((r) => r.done.size) : mode === 'chua' ? rows.filter((r) => !r.done.size) : rows;
+  const H = HEAD + TOPT + Math.max(show.length, 1) * ROW + FOOT;
   const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
   const g = cv.getContext('2d'); g.scale(2, 2);
   const F = (w, z) => w + ' ' + z + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#006b3c'; g.fillRect(0, 0, W, 150);
   g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TIKTOK PG', P, 46);
-  g.font = F('800', 38); g.fillText('Nội dung 20 video · tháng ' + S.month, P, 96);
+  g.font = F('800', 38); g.fillText((mode === 'co' ? 'PG đã có video' : mode === 'chua' ? 'PG chưa có video nào' : 'Nội dung 20 video') + ' · tháng ' + S.month, P, 96);
   g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Mỗi video có ' + tag + ' = 1 ô xanh', P, 130);
   // tổng
   const tong = vids.filter((v) => v.tag_bb && pg.has(ofHandle[v.handle])).length, co = rows.filter((r) => r.done.size).length;
   const tgtI = S.sale ? rows.length * ((D.meta && D.meta.target_pg) || 20) : ((D.meta && D.meta.target_tong) || rows.length * 20);
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(co + '/' + rows.length + ' PG đã làm ít nhất 1 video · Tổng ' + tong + '/' + tgtI + ' video có ' + tag, P, 184);
+  g.fillText(mode === 'chua' ? (rows.length - co) + '/' + rows.length + ' PG chưa có video nào có ' + tag + ' · Cần đăng ngay video 1' : co + '/' + rows.length + ' PG đã làm ít nhất 1 video · Tổng ' + tong + '/' + tgtI + ' video có ' + tag, P, 184);
   // đầu cột
   const x0 = P + NAME, xEnd = x0 + 20 * (CELL + GAP);
   let y = HEAD + 10;
@@ -672,7 +673,8 @@ function kbImage() {
   g.fillText('Xong', xEnd + 46, y + 18);
   y = HEAD + TOPT;
   // các hàng
-  rows.forEach((r, i) => {
+  if (!show.length) { g.textAlign = 'left'; g.fillStyle = '#6e6e73'; g.font = F('600', 16); g.fillText('Không có PG nào trong nhóm này.', P, y + 22); y += ROW; }
+  show.forEach((r, i) => {
     if (i % 2) { g.fillStyle = '#f4f6f5'; g.fillRect(P - 10, y, W - 2 * P + 20, ROW); }
     g.textAlign = 'left'; g.fillStyle = '#1d1d1f'; g.font = F('600', 15);
     let nm = r.name; while (g.measureText(nm).width > 190 && nm.length > 3) nm = nm.slice(0, -1);
@@ -700,19 +702,21 @@ function kbImage() {
   return cv;
 }
 function kbMsg(t) { const m = $('kb-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
-function kbSave(cv) {
-  const a = document.createElement('a'); a.download = 'Noi_dung_20_video_' + S.month.replace('/', '-') + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
+function kbSave(cv, mode) {
+  const a = document.createElement('a'); a.download = (mode === 'co' ? 'PG_da_co_video_' : mode === 'chua' ? 'PG_chua_co_video_' : 'Noi_dung_20_video_') + S.month.replace('/', '-') + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
   a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
 }
-$('kb-copy').addEventListener('click', async () => {
+async function kbCopy(mode) {
   if (!D || !window.KICH_BAN) return;
-  const cv = kbImage();
+  const cv = kbImage(mode);
   try {
     const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
     await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
     kbMsg('Đã sao chép ảnh, mở Zalo và dán (Ctrl/⌘ + V) vào nhóm PG.');
-  } catch (e) { kbSave(cv); kbMsg('Máy này không cho sao chép ảnh, đã tải ảnh về để gửi Zalo.'); }
-});
+  } catch (e) { kbSave(cv, mode); kbMsg('Máy này không cho sao chép ảnh, đã tải ảnh về để gửi Zalo.'); }
+}
+$('kb-copy-co').addEventListener('click', () => kbCopy('co'));
+$('kb-copy-chua').addEventListener('click', () => kbCopy('chua'));
 $('kb-save').addEventListener('click', () => { if (D && window.KICH_BAN) { kbSave(kbImage()); kbMsg('Đã tải ảnh về máy.'); } });
 function openKB(n) { KB_F = 0; renderKB(); const d = $('kb-' + n); if (d) { d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
 /* Nút "Sao chép ảnh" cho từng mục: chụp mục đó thành ảnh PNG để dán Zalo */
