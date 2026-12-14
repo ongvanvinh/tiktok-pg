@@ -608,7 +608,7 @@ function renderKB() {
       if (r.done.has(n)) { const a = link(r.done.get(n), ''); a.append(i); td.append(a); } else td.append(i);
       tr.append(td);
     }
-    tr.append(el('td', 'n', r.done.size + '/20')); tb.append(tr);
+    tr.append(el('td', r.done.size ? 'n red' : 'n zero', r.done.size + '/20')); tb.append(tr);
   }
   t.append(tb); $('kb-grid').replaceChildren(t);
   // lọc giai đoạn
@@ -684,7 +684,7 @@ function kbImage() {
       g.beginPath(); g.roundRect ? g.roundRect(cx, y + 5, CELL, ROW - 10, 5) : g.rect(cx, y + 5, CELL, ROW - 10); g.fill();
       if (on) { g.fillStyle = '#fff'; g.font = F('700', 13); g.textAlign = 'center'; g.fillText('✓', cx + CELL / 2, y + 22); }
     }
-    g.textAlign = 'center'; g.font = F('800', 16); g.fillStyle = r.done.size ? '#006b3c' : '#c0392b';
+    g.textAlign = 'center'; g.font = F('800', 16); g.fillStyle = r.done.size ? '#e0271b' : '#a0a0a5';
     g.fillText(r.done.size + '/20', xEnd + 46, y + 22);
     y += ROW;
   });
