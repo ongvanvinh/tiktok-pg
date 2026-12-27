@@ -311,3 +311,5 @@ html,body{margin:0;background:#000}
 .tk-tcgrid td.d span.l3{background:#3ddc84;color:#000}
 .tk-tcgrid th.nay{color:var(--cyan)}
 .tc-l3{color:#3ddc84}.tc-l1{color:#ff9500}
+.tk-tcgrid td.d span.sau{background:none}
+.tk-tcgrid td.n .grn{color:#3ddc84}

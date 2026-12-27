@@ -728,32 +728,33 @@ $('kb-copy-chua').addEventListener('click', () => kbCopy('chua'));
 $('kb-copy-d15').addEventListener('click', () => kbCopy('d15'));
 $('kb-copy-hq').addEventListener('click', () => kbCopy('hq'));
 $('kb-save').addEventListener('click', () => { if (D && window.KICH_BAN) { kbSave(kbImage()); kbMsg('Đã tải ảnh về máy.'); } });
-/* Tech content: video có hashtag tech (#VOR17), target mỗi PG N video/ngày */
+/* Tech content: video có hashtag tech (#VOR17) trong 1 đợt (từ ngày–đến ngày), target mỗi PG N video cả đợt */
 function techData() {
-  const M = D.meta || {}, tag = M.tech_tag || '#VOR17', N = M.tech_ngay || 3, nay = D.at.slice(0, 10);
-  const tu = M.tech_tu || nay, days = [];
-  for (let t = Date.parse(tu + 'T00:00:00Z'); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); if (d > nay) break; days.push(d); }
-  const hq = days.length > 1 ? days[days.length - 2] : null;
+  const M = D.meta || {}, tag = M.tech_tag || '#VOR17', N = M.tech_target || 10, nay = D.at.slice(0, 10);
+  const tu = M.tech_tu || nay, den = M.tech_den || nay, days = [];
+  for (let t = Date.parse(tu + 'T00:00:00Z'); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); if (d > den) break; days.push(d); }
   const pg = new Map(), ofHandle = {};
   for (const c of D.channels) {
     if (S.sale && c.sale !== S.sale) continue;
     const k = c.ma || c.name; const o = pg.get(k) || {name: c.name, sale: c.sale || 'Chưa gán Sale', day: {}, tot: 0, views: 0};
     if (c.handle) ofHandle[c.handle] = k; pg.set(k, o);
   }
-  const vids = D.rated.filter((v) => v.tech && v.date >= tu && v.date <= nay && pg.has(ofHandle[v.handle]));
+  const vids = D.rated.filter((v) => v.tech && v.date >= tu && v.date <= den && pg.has(ofHandle[v.handle]));
   for (const v of vids) { const o = pg.get(ofHandle[v.handle]); o.day[v.date] = (o.day[v.date] || 0) + 1; o.tot++; o.views += v.views; }
   const rows = [...pg.values()].sort((a, b) => b.tot - a.tot || a.sale.localeCompare(b.sale) || a.name.localeCompare(b.name));
-  return {tag, N, tu, nay, days, hq, rows, vids, tgt: days.length * N};
+  const con = days.filter((d) => d >= nay).length;
+  return {tag, N, tu, den, nay, days, rows, vids, con};
 }
 const dmy = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
 function renderTech() {
   if (!$('tc-grid') || !D) return;
-  const T = techData(), {tag, N, days, hq, rows, vids} = T;
+  const T = techData(), {tag, N, days, rows, vids} = T;
   for (const id of ['tc-tag', 'tc-tag2']) set(id, tag);
-  set('tc-ngay', String(N)); set('tc-tu', dmy(T.tu) + '/' + T.tu.slice(0, 4)); set('tc-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  set('tc-n1', String(N)); set('tc-tu', dmy(T.tu)); set('tc-den', dmy(T.den) + '/' + T.den.slice(0, 4)); set('tc-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  set('tc-con', T.nay > T.den ? 'Đợt đã kết thúc.' : 'Còn ' + T.con + ' ngày (tính cả hôm nay).');
   document.querySelectorAll('.tc-n').forEach((e) => { e.textContent = N; });
-  set('tc-tot-v', fNum(vids.length)); set('tc-tot-t', fNum(T.tgt * rows.length));
-  set('tc-tot-hq', hq ? rows.filter((r) => (r.day[hq] || 0) >= N).length + '/' + rows.length : '—'); set('tc-hq-d', hq ? '(' + dmy(hq) + ')' : '');
+  set('tc-tot-v', fNum(vids.length)); set('tc-tot-t', fNum(N * rows.length));
+  set('tc-tot-du', rows.filter((r) => r.tot >= N).length + '/' + rows.length);
   set('tc-tot-pg', rows.filter((r) => r.tot).length + '/' + rows.length); set('tc-tot-view', fNum(vids.reduce((n, v) => n + v.views, 0)));
   const t = el('table'), hr = el('tr'); hr.append(el('th', '', 'PG'));
   for (const d of days) hr.append(el('th', d === T.nay ? 'nay' : '', d === T.nay ? 'Nay' : dmy(d)));
@@ -761,15 +762,15 @@ function renderTech() {
   const tb = el('tbody');
   for (const r of rows) {
     const tr = el('tr'), td0 = el('td'); td0.append(document.createTextNode(r.name), el('small', '', r.sale)); tr.append(td0);
-    for (const d of days) { const n = r.day[d] || 0, td = el('td', 'd'); td.append(el('span', n >= N ? 'l3' : n ? 'l1' : '', String(n))); tr.append(td); }
-    const tn = el('td', r.tot ? 'n' : 'n zero'); tn.append(el('span', r.tot ? 'red' : '', String(r.tot)), document.createTextNode('/' + T.tgt)); tr.append(tn);
+    for (const d of days) { const n = r.day[d] || 0, td = el('td', 'd'); td.append(el('span', d > T.nay ? 'sau' : n ? 'l3' : '', d > T.nay ? '·' : String(n))); tr.append(td); }
+    const tn = el('td', r.tot ? 'n' : 'n zero'); tn.append(el('span', r.tot >= N ? 'grn' : r.tot ? 'red' : '', String(r.tot)), document.createTextNode('/' + N)); tr.append(tn);
     tb.append(tr);
   }
   t.append(tb); $('tc-grid').replaceChildren(t);
 }
 function techImage(mode) {
-  const T = techData(), {tag, N, hq} = T, days = T.days.slice(-7);
-  const show = mode === 'thieu' ? T.rows.filter((r) => (r.day[hq] || 0) < N).sort((a, b) => (a.day[hq] || 0) - (b.day[hq] || 0) || a.name.localeCompare(b.name)) : T.rows;
+  const T = techData(), {tag, N, days} = T;
+  const show = mode === 'thieu' ? T.rows.filter((r) => r.tot < N) : T.rows;
   const W = 1080, P = 36, x0 = P + 330, CW = Math.min(90, (W - P - x0 - 110) / Math.max(days.length, 1)), ROW = 34, HEAD = 200, TOPT = 44, FOOT = 96;
   const H = HEAD + TOPT + Math.max(show.length, 1) * ROW + FOOT;
   const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
@@ -777,11 +778,11 @@ function techImage(mode) {
   const F = (w, z) => w + ' ' + z + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1b3a8a'; g.fillRect(0, 0, W, 150);
   g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TECH CONTENT ' + tag, P, 46);
-  g.font = F('800', 38); g.fillText(mode === 'thieu' ? 'PG chưa đủ ' + N + ' video ngày ' + (hq ? dmy(hq) : '—') : 'Tech content · ' + N + ' video mỗi ngày', P, 96);
-  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Video có ' + tag + ' trong mô tả, tính từ ' + dmy(T.tu), P, 130);
+  g.font = F('800', 38); g.fillText((mode === 'thieu' ? 'PG chưa đủ ' + N + ' video' : 'Tech content · target ' + N + ' video') + ' · ' + dmy(T.tu) + '–' + dmy(T.den), P, 96);
+  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Video có ' + tag + ' trong mô tả · ' + (T.nay > T.den ? 'Đợt đã kết thúc' : 'Còn ' + T.con + ' ngày'), P, 130);
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có ' + tag + ' ngày ' + (hq ? dmy(hq) : '—') + ' · Cần đăng đủ ' + N + ' video/ngày'
-    : 'Tổng ' + T.vids.length + '/' + T.tgt * T.rows.length + ' video có ' + tag + ' · ' + T.rows.filter((r) => r.tot).length + '/' + T.rows.length + ' PG đã có video', P, 184);
+  g.fillText(mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có ' + tag + ' · Hạn chót ' + dmy(T.den)
+    : 'Tổng ' + T.vids.length + '/' + N * T.rows.length + ' video có ' + tag + ' · ' + T.rows.filter((r) => r.tot >= N).length + '/' + T.rows.length + ' PG đủ ' + N + ' video', P, 184);
   let y = HEAD + 10; g.font = F('700', 14); g.fillStyle = '#6e6e73'; g.textAlign = 'left'; g.fillText('PG', P, y + 18); g.textAlign = 'center';
   days.forEach((d, i) => g.fillText(d === T.nay ? 'Nay' : dmy(d), x0 + i * CW + CW / 2, y + 18));
   g.fillText('Tổng', W - P - 50, y + 18);
@@ -793,24 +794,24 @@ function techImage(mode) {
     let nm = r.name; while (g.measureText(nm).width > 176 && nm.length > 3) nm = nm.slice(0, -1); g.fillText(nm === r.name ? nm : nm + '…', P, y + 22);
     g.fillStyle = '#8a8a8e'; g.font = F('400', 12); let sl = r.sale; while (g.measureText(sl).width > 120 && sl.length > 3) sl = sl.slice(0, -1); g.fillText(sl === r.sale ? sl : sl + '…', P + 190, y + 22);
     days.forEach((d, j) => {
-      const n = r.day[d] || 0, cx = x0 + j * CW + 6;
-      g.fillStyle = n >= N ? '#1fb866' : n ? '#ff9500' : '#e3e6e4';
+      const n = r.day[d] || 0, cx = x0 + j * CW + 6, sau = d > T.nay;
+      g.fillStyle = sau ? '#f4f4f6' : n ? '#1fb866' : '#e3e6e4';
       g.beginPath(); g.roundRect ? g.roundRect(cx, y + 5, CW - 12, ROW - 10, 6) : g.rect(cx, y + 5, CW - 12, ROW - 10); g.fill();
-      g.fillStyle = n ? '#fff' : '#a0a0a5'; g.font = F('800', 14); g.textAlign = 'center'; g.fillText(String(n), cx + (CW - 12) / 2, y + 22);
+      if (!sau) { g.fillStyle = n ? '#fff' : '#a0a0a5'; g.font = F('800', 14); g.textAlign = 'center'; g.fillText(String(n), cx + (CW - 12) / 2, y + 22); }
     });
-    g.font = F('800', 16); g.textAlign = 'left'; const sA = String(r.tot), sB = '/' + T.tgt, wA = g.measureText(sA).width, wB = g.measureText(sB).width, sx = W - P - 50 - (wA + wB) / 2;
-    g.fillStyle = r.tot ? '#e0271b' : '#a0a0a5'; g.fillText(sA, sx, y + 22); g.fillStyle = r.tot ? '#1d1d1f' : '#a0a0a5'; g.fillText(sB, sx + wA, y + 22);
+    g.font = F('800', 16); g.textAlign = 'left'; const sA = String(r.tot), sB = '/' + N, wA = g.measureText(sA).width, wB = g.measureText(sB).width, sx = W - P - 50 - (wA + wB) / 2;
+    g.fillStyle = r.tot >= N ? '#1fb866' : r.tot ? '#e0271b' : '#a0a0a5'; g.fillText(sA, sx, y + 22); g.fillStyle = r.tot ? '#1d1d1f' : '#a0a0a5'; g.fillText(sB, sx + wA, y + 22);
     y += ROW;
   }
   g.textAlign = 'left'; g.font = F('400', 15);
-  [['#1fb866', 'Đủ ' + N + ' video'], ['#ff9500', 'Có đăng, chưa đủ'], ['#e3e6e4', 'Chưa đăng']].forEach(([c, s], i) => { g.fillStyle = c; g.fillRect(P + i * 220, y + 26, 18, 18); g.fillStyle = '#1d1d1f'; g.fillText(s, P + i * 220 + 26, y + 41); });
+  [['#1fb866', 'Có đăng (số video)'], ['#e3e6e4', 'Chưa đăng'], ['#f4f4f6', 'Ngày chưa tới']].forEach(([c, s], i) => { g.fillStyle = c; g.fillRect(P + i * 220, y + 26, 18, 18); g.fillStyle = '#1d1d1f'; g.fillText(s, P + i * 220 + 26, y + 41); });
   g.fillStyle = '#6e6e73'; g.font = F('400', 14);
-  g.fillText('Mỗi ô là số video có ' + tag + ' đăng trong ngày. Target ' + N + ' video/ngày/PG. Tổng = số video từ ' + dmy(T.tu) + ' / target đến hôm nay.', P, y + 74);
+  g.fillText('Mỗi ô là số video có ' + tag + ' đăng trong ngày. Target mỗi PG ' + N + ' video từ ' + dmy(T.tu) + ' đến hết ' + dmy(T.den) + '.', P, y + 74);
   return cv;
 }
 function tcMsg(t) { const m = $('tc-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
 function tcSave(cv, mode) {
-  const a = document.createElement('a'); a.download = (mode === 'thieu' ? 'Tech_PG_chua_du_' : 'Tech_content_') + D.at.slice(0, 10) + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
+  const a = document.createElement('a'); a.download = (mode === 'thieu' ? 'Tech_PG_chua_du_10_' : 'Tech_content_') + D.at.slice(0, 10) + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
   a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
 }
 async function tcCopy(mode) {
