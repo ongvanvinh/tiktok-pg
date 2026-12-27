@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>TikTok PGs</title>
-<link rel="stylesheet" href="style.css?v=202612221">
+<link rel="stylesheet" href="style.css?v=202612271">
 </head>
 <body>
 <div class="tk">
@@ -29,6 +29,7 @@
     <button type="button" data-go="oppo">Video OPPO</button>
     <button type="button" data-go="nd">Nội dung kênh</button>
     <button type="button" data-go="kb">Nội dung 20 video</button>
+    <button type="button" data-go="tech">Tech content</button>
     <button type="button" data-go="ocs">Chính sách OCS</button>
     <button type="button" data-go="chat">Chất lượng</button>
     <button type="button" data-go="ds">Danh sách</button>
@@ -148,6 +149,22 @@
     <div class="tk-kblist" id="kb-list"></div>
   </section>
 
+  <section class="tk-card tk-kb tk-tech" id="tech-content" data-tab="tech">
+    <h2>Tech content <span class="tk-hashtag" id="tc-tag">#VOR17</span></h2>
+    <p class="tk-sum2">Mỗi PG đăng <b><span id="tc-ngay">3</span> video mỗi ngày</b> có <b class="tk-hashtag" id="tc-tag2">#VOR17</b> trong mô tả. Tính từ ngày <b id="tc-tu">—</b>. Bài chỉ đăng ảnh không tính.</p>
+    <div class="tk-kbtotal">
+      <div><span class="tk-big" id="tc-tot-v">—</span><small>video có hashtag / target đến hôm nay <span id="tc-tot-t">—</span></small></div>
+      <div><span class="tk-big" id="tc-tot-hq">—</span><small>PG đủ <span class="tc-n">3</span> video hôm qua <span id="tc-hq-d"></span></small></div>
+      <div><span class="tk-big" id="tc-tot-pg">—</span><small>PG đã có video có hashtag</small></div>
+      <div><span class="tk-big" id="tc-tot-view">—</span><small>view của video có hashtag</small></div>
+    </div>
+    <div class="tk-kbhead"><h3 class="tk-kbh">Số video mỗi ngày của PG <span class="tk-note" id="tc-scope">—</span></h3>
+      <div class="tk-kbbtns"><button type="button" class="tk-btn tk-kbcopy" id="tc-copy-all">📋 Ảnh tiến độ 7 ngày</button><button type="button" class="tk-btn tk-kbcopy" id="tc-copy-thieu">📋 Ảnh PG chưa đủ hôm qua</button><button type="button" class="tk-copy" id="tc-save">Tải ảnh</button></div></div>
+    <p class="tk-ok" id="tc-msg" hidden>—</p>
+    <p class="tk-note">Mỗi ô là số video có hashtag đăng trong ngày: <b class="tc-l3">xanh</b> = đủ target, <b class="tc-l1">cam</b> = có đăng nhưng chưa đủ, xám = chưa đăng. Cột hôm nay vẫn đang tính.</p>
+    <div class="tk-kbgrid tk-tcgrid" id="tc-grid"></div>
+  </section>
+
   <section class="tk-card tk-ocs" id="chinh-sach-ocs" data-tab="ocs">
     <h2>Chính sách OCS tháng <span id="ocs-thang">—</span></h2>
     <p class="tk-sum2"><span id="ocs-scope">—</span>: <b class="g" id="ocs-dat">—</b>/<b id="ocs-tong">—</b> PG đạt (<span id="ocs-m3">—</span> Mốc 3, <span id="ocs-m2">—</span> Mốc 2, <span id="ocs-m1">—</span> Mốc 1), <span id="ocs-tt">tạm tính</span> <b class="g" id="ocs-tien">—</b>.<span id="ocs-conwrap"> Còn <b id="ocs-con">—</b> ngày nữa chốt tháng.</span></p>
@@ -214,6 +231,6 @@
   </details>
 </div>
 <script src="kich_ban.js?v=202612101"></script>
-<script src="app.js?v=202612221"></script>
+<script src="app.js?v=202612271"></script>
 </body>
 </html>
