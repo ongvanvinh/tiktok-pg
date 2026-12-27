@@ -779,9 +779,9 @@ function techImage(mode) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1b3a8a'; g.fillRect(0, 0, W, 150);
   g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TECH CONTENT ' + tag, P, 46);
   g.font = F('800', 38); g.fillText((mode === 'thieu' ? 'PG chưa đủ ' + N + ' video' : 'Tech content · target ' + N + ' video') + ' · ' + dmy(T.tu) + '–' + dmy(T.den), P, 96);
-  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Video có ' + tag + ' trong mô tả · ' + (T.nay > T.den ? 'Đợt đã kết thúc' : 'Còn ' + T.con + ' ngày'), P, 130);
+  g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Video có đủ ' + tag + ' · ' + (T.nay > T.den ? 'Đợt đã kết thúc' : 'Còn ' + T.con + ' ngày'), P, 130);
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có ' + tag + ' · Hạn chót ' + dmy(T.den)
+  g.fillText(mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có đủ hashtag · Hạn chót ' + dmy(T.den)
     : 'Tổng ' + T.vids.length + '/' + N * T.rows.length + ' video có ' + tag + ' · ' + T.rows.filter((r) => r.tot >= N).length + '/' + T.rows.length + ' PG đủ ' + N + ' video', P, 184);
   let y = HEAD + 10; g.font = F('700', 14); g.fillStyle = '#6e6e73'; g.textAlign = 'left'; g.fillText('PG', P, y + 18); g.textAlign = 'center';
   days.forEach((d, i) => g.fillText(d === T.nay ? 'Nay' : dmy(d), x0 + i * CW + CW / 2, y + 18));
@@ -806,7 +806,7 @@ function techImage(mode) {
   g.textAlign = 'left'; g.font = F('400', 15);
   [['#1fb866', 'Có đăng (số video)'], ['#e3e6e4', 'Chưa đăng'], ['#f4f4f6', 'Ngày chưa tới']].forEach(([c, s], i) => { g.fillStyle = c; g.fillRect(P + i * 220, y + 26, 18, 18); g.fillStyle = '#1d1d1f'; g.fillText(s, P + i * 220 + 26, y + 41); });
   g.fillStyle = '#6e6e73'; g.font = F('400', 14);
-  g.fillText('Mỗi ô là số video có ' + tag + ' đăng trong ngày. Target mỗi PG ' + N + ' video từ ' + dmy(T.tu) + ' đến hết ' + dmy(T.den) + '.', P, y + 74);
+  g.fillText('Mỗi ô là số video có đủ ' + tag + ' đăng trong ngày. Target mỗi PG ' + N + ' video từ ' + dmy(T.tu) + ' đến hết ' + dmy(T.den) + '.', P, y + 74);
   return cv;
 }
 function tcMsg(t) { const m = $('tc-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
