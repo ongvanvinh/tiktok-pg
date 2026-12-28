@@ -770,7 +770,7 @@ function renderTech() {
 }
 function techImage(mode) {
   const T = techData(), {tag, N, days} = T;
-  const show = mode === 'thieu' ? T.rows.filter((r) => r.tot < N) : T.rows;
+  const show = mode === 'thieu' ? T.rows.filter((r) => r.tot < N) : mode === 'chua' ? T.rows.filter((r) => !r.tot) : T.rows;
   const W = 1080, P = 36, x0 = P + 330, CW = Math.min(90, (W - P - x0 - 110) / Math.max(days.length, 1)), ROW = 34, HEAD = 200, TOPT = 44, FOOT = 96;
   const H = HEAD + TOPT + Math.max(show.length, 1) * ROW + FOOT;
   const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
@@ -778,10 +778,11 @@ function techImage(mode) {
   const F = (w, z) => w + ' ' + z + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1b3a8a'; g.fillRect(0, 0, W, 150);
   g.fillStyle = '#fff'; g.font = F('600', 18); g.fillText(((D.meta && D.meta.khu_vuc) || 'Khu vực').toUpperCase() + (S.sale ? ' · TEAM ' + S.sale.toUpperCase() : '') + ' · TECH CONTENT ' + tag, P, 46);
-  g.font = F('800', 38); g.fillText((mode === 'thieu' ? 'PG chưa đủ ' + N + ' video' : 'Tech content · target ' + N + ' video') + ' · ' + dmy(T.tu) + '–' + dmy(T.den), P, 96);
+  g.font = F('800', 38); g.fillText((mode === 'thieu' ? 'PG chưa đủ ' + N + ' video' : mode === 'chua' ? 'PG chưa có bài nào' : 'Tech content · target ' + N + ' video') + ' · ' + dmy(T.tu) + '–' + dmy(T.den), P, 96);
   g.font = F('400', 18); g.fillText('Số lấy lúc ' + D.at.slice(11, 16) + ' ngày ' + fDate(D.at) + ' · Video có đủ ' + tag + ' · ' + (T.nay > T.den ? 'Đợt đã kết thúc' : 'Còn ' + T.con + ' ngày'), P, 130);
   g.fillStyle = '#1d1d1f'; g.font = F('700', 20);
-  g.fillText(mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có đủ hashtag · Hạn chót ' + dmy(T.den)
+  g.fillText(mode === 'chua' ? show.length + '/' + T.rows.length + ' PG chưa có video nào có đủ hashtag · Hạn chót ' + dmy(T.den)
+    : mode === 'thieu' ? show.length + '/' + T.rows.length + ' PG chưa đủ ' + N + ' video có đủ hashtag · Hạn chót ' + dmy(T.den)
     : 'Tổng ' + T.vids.length + '/' + N * T.rows.length + ' video có ' + tag + ' · ' + T.rows.filter((r) => r.tot >= N).length + '/' + T.rows.length + ' PG đủ ' + N + ' video', P, 184);
   let y = HEAD + 10; g.font = F('700', 14); g.fillStyle = '#6e6e73'; g.textAlign = 'left'; g.fillText('PG', P, y + 18); g.textAlign = 'center';
   days.forEach((d, i) => g.fillText(d === T.nay ? 'Nay' : dmy(d), x0 + i * CW + CW / 2, y + 18));
@@ -811,7 +812,7 @@ function techImage(mode) {
 }
 function tcMsg(t) { const m = $('tc-msg'); m.textContent = t; m.hidden = false; setTimeout(() => { m.hidden = true; }, 3500); }
 function tcSave(cv, mode) {
-  const a = document.createElement('a'); a.download = (mode === 'thieu' ? 'Tech_PG_chua_du_10_' : 'Tech_content_') + D.at.slice(0, 10) + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
+  const a = document.createElement('a'); a.download = (mode === 'thieu' ? 'Tech_PG_chua_du_' + techData().N + '_video_' : mode === 'chua' ? 'Tech_PG_chua_co_bai_' : 'Tech_content_') + D.at.slice(0, 10) + (S.sale ? '_' + S.sale.replace(/\s+/g, '_') : '') + '.png';
   a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
 }
 async function tcCopy(mode) {
@@ -824,6 +825,7 @@ async function tcCopy(mode) {
 }
 $('tc-copy-all').addEventListener('click', () => tcCopy('all'));
 $('tc-copy-thieu').addEventListener('click', () => tcCopy('thieu'));
+$('tc-copy-chua').addEventListener('click', () => tcCopy('chua'));
 $('tc-save').addEventListener('click', () => { if (D) { tcSave(techImage('all'), 'all'); tcMsg('Đã tải ảnh về máy.'); } });
 function openKB(n) { KB_F = 0; renderKB(); const d = $('kb-' + n); if (d) { d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
 /* Nút "Sao chép ảnh" cho từng mục: chụp mục đó thành ảnh PNG để dán Zalo */
