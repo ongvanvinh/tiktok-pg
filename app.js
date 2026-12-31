@@ -528,6 +528,7 @@ function renderHash() {
   $('h-fill').style.width = Math.min(100, p * 100) + '%'; $('h-pace').style.left = Math.min(100, pace / target * 100) + '%';
   $('h-track').setAttribute('aria-label', co.length + ' trên ' + target + ' video, tiến độ cần ' + pace);
   set('h-pacetxt', day < dim ? 'Vạch trắng là tiến độ cần có tới ngày ' + day + '/' + mm + ': ' + fNum(pace) + ' video. ' + (co.length >= pace ? 'Đang đúng tiến độ.' : 'Đang chậm ' + fNum(pace - co.length) + ' video. ') + 'Còn ' + fNum(Math.max(0, target - co.length)) + ' video trong ' + (dim - day) + ' ngày (khoảng ' + fNum(Math.ceil(Math.max(0, target - co.length) / Math.max(1, dim - day))) + ' video/ngày).'
+    : day === dim && capY === yy && capM === mm ? 'Hôm nay là ngày cuối tháng: đang có ' + fNum(co.length) + '/' + fNum(target) + ' video' + (co.length >= target ? ', đã đạt target.' : ', còn thiếu ' + fNum(target - co.length) + ' video, phải xong trong hôm nay.')
     : 'Tháng đã hết: đạt ' + fNum(co.length) + '/' + fNum(target) + ' video.');
   set('h-pgdone', fNum(done.length)); set('h-pgall', fNum(pgs.length)); set('h-pgnone', fNum(none.length));
   set('h-pgfull', fNum(done.filter((x) => x.tag >= tpg).length)); set('h-views', fNum(co.reduce((a, v) => a + v.views, 0)));
